@@ -211,7 +211,7 @@ function fieldBar(s,i,status,guest,star){
  const gathered=s.trip.receipt;
  const feedback=gathered&&!gathered.startsWith('✦')?'<div class="tripLoot badge" role="status">'+chipify(gathered)+'</div>':'';
  return feedback+'<div class="tripbar badge"><div class="grow"><b>'+(status||(i===7&&!cave?(ebb(s)?'退潮・':'漲潮・'):'')+lead)+'</b><small>'+((rare||status)&&info?info+'<br>':'')+detail+'　剩 '+freeHours(s)+'h</small>'+guest+'</div><div class="fieldActions">'+task+tideBtn+
-  (info&&!s.trip.invite?btn(s.mist?.day===s.turn?'重返森林':'探索<br>1h','trail','trailEntry',s.mist?.day!==s.turn&&(!room||s.trailDay===s.turn)):'')+(info?btn('採集<br>1h','gather','',!room):'')+(s.trip.fromStreet?btn('回街上<br>'+travel[i]+'h','streetBack'):'')+btn('回藥房<br>'+travel[i]+'h','return','gold')+'</div></div>';
+  (canRoam(s)?btn('自由走動','trail','trailEntry'):'')+(info?btn('採集<br>1h','gather','',!room):'')+(s.trip.fromStreet?btn('回街上<br>'+travel[i]+'h','streetBack'):'')+btn('回藥房<br>'+travel[i]+'h','return','gold')+'</div></div>';
 }
 const sprite=k=>`<span aria-hidden="true" class="sprite" style="background-position:${k%4*100/3}% ${k<4?0:100}%"></span>`;
 function personButton(s,k,idx,scene){

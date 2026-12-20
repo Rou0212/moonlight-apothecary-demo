@@ -5,7 +5,8 @@ const walkersAt=[
  [[495,222]],[[782,498]],[],[]
 ];
 const mistStatus=m=>'音符 '+mistCount(m)+'/3　提燈 '+(2-m.picks.length)+'/2';
-function walkPage(s,forest){
+function walkPage(s,forest,area=null){
+ if(area)return districtPage(s,area);
  const m=s.mist;
  const art=forest?'hollow':['town','town-sunset','town-star'][phase(s.hour)];
  return `<section class="roam ${forest?'inMist':''}" aria-label="${forest?'迴音林':'霧汐鎮'}" style="--land:url('assets/${art}.webp?v=coast1')">
@@ -24,12 +25,12 @@ function walkPage(s,forest){
  ${forest?'':'<button class="atlasSwitch" data-walk="origins" aria-pressed="false">實景靈感</button>'}
  <div class="walkPop" hidden></div></section>`;
 }
-function mountWalk(s,forest){
+function mountWalk(s,forest,area=null){
  const root=app.querySelector('.roam'),$=q=>root.querySelector(q);
  const land=$('.walkLand'),pinBox=$('.walkPins'),hero=$('.heroFeet'),art=hero.firstChild;
  const hint=$('.walkHint'),goal=$('.walkGoal'),stick=$('.walkStick'),pop=$('.walkPop');
- const ground=groundFor(forest),size=ground.size,m=s.mist;
- const start=forest?m.position:s.streetPos||[408,544];
+ const ground=groundFor(forest,area),size=ground.size,m=s.mist;
+ const start=area?s.trip.steps?.[area.id]||area.start:forest?m.position:s.streetPos||[408,544];
  let [x,y]=ground.point(ground.nearest(...start));
  const pins=[],keys=new Set(),ctrl=new AbortController(),signal=ctrl.signal;
  let path=[],focus=null,near=null,frame=0,last=0,distance=0,direction=0,zoom=false;
@@ -56,6 +57,11 @@ function mountWalk(s,forest){
   for(const p of pins)if(p.el.hidden&&Math.hypot(p.a-x,p.b-y)<193){p.el.hidden=false;p.el.setAttribute('aria-label',p.label)}
  }
  function pinsInit(){
+  if(area){
+   districtPins(s,area,pin);
+   uncoverSpots(s,area,pins,x,y);
+   return;
+  }
   if(forest){
    fog.globalCompositeOperation='source-over';
    fog.clearRect(0,0,627,627);
@@ -112,7 +118,7 @@ function mountWalk(s,forest){
  function camera(){
   if(!zoom&&root.classList.contains('origins'))origins(false);
   const small=Math.min(width,height),long=Math.max(width,height);
-  const span=zoom?Math.min(width-12,height-124):forest?Math.max(1450,Math.min(2260,long*1.56)):Math.max(920,Math.min(1600,long),small*1.24);
+  const span=zoom?Math.min(width-12,height-124):area?Math.max(942,Math.min(1700,long*1.18)):forest?Math.max(1450,Math.min(2260,long*1.56)):Math.max(920,Math.min(1600,long),small*1.24);
   scale=span/size;
   land.style.width=span+'px';land.style.height=span+'px';
   root.style.setProperty('--person',Math.max(zoom?27:50,Math.min(86,scale*64))+'px');
@@ -123,13 +129,14 @@ function mountWalk(s,forest){
   const center=(len,val,pad1,pad2)=>len>=scale*size? (len-scale*size)/2:
    Math.max(len-scale*size-pad2,Math.min(pad1,len*.5-val*scale));
   offsetX=center(width,x,0,0);
-  offsetY=center(height,y,0,0);
+  offsetY=center(height,y,area&&!zoom?76:0,area&&!zoom?132:0);
   land.style.transform='translate3d('+Math.round(offsetX)+'px,'+Math.round(offsetY)+'px,0)';
   put(hero,x,y);
  }
  function resize(){width=root.clientWidth;height=root.clientHeight;camera()}
  function rememberPos(){
-  if(forest)m.position=[Math.round(x),Math.round(y)];
+  if(area)(s.trip.steps??={})[area.id]=[Math.round(x),Math.round(y)];
+  else if(forest)m.position=[Math.round(x),Math.round(y)];
   else s.streetPos=[Math.round(x),Math.round(y)];
   dirty=true;
  }
@@ -144,7 +151,7 @@ function mountWalk(s,forest){
   resetMove();rememberPos();flush();
   near?.el.classList.remove('near');near=null;hint.replaceChildren();
   for(const el of root.children)if(el!==pop)el.inert=true;
-  pop.innerHTML='<section role="dialog" aria-label="迴音林">'+body+'</section>';
+  pop.innerHTML='<section role="dialog" aria-modal="true" aria-label="'+(area?area.name:'迴音林')+'">'+body+'</section>';
   pop.hidden=false;
   pop.querySelector('button')?.focus({preventScroll:true});
  }
@@ -160,6 +167,20 @@ function mountWalk(s,forest){
   show('<h2>小屋的三個音</h2>'+found+'<p>'+(m.open?'小屋已開啟。每日首採星露 +1。':mistLead(m)+'。')+'</p><small>每日可調查兩處寶物。走過的路和旋律會保留，調查路標、石門和小屋不消耗提燈。</small>'+back());
  }
  let melodyKeys='',activeSite=null;
+ function visitSpot(j,choice){
+  if(!area)return;
+  const [a,b,label]=area.spots[j];
+  if(Math.hypot(x-a,y-b)>64)return;
+  activeSite=j;rememberPos();
+  const page=discover(s,area,j,choice);
+  if(!page)return;
+  save();
+  pinBox.replaceChildren();pins.length=0;pinsInit();
+  $('.districtTitle small').textContent=areaCaption(s,area);
+  if(noteBook(s,area).seal)$('.compassRose').textContent=localStories[area.id].mark;
+  show('<h2>'+label+'</h2>'+page+back());
+  ping(noteBook(s,area).seal?84:72,.4,.05);
+ }
  function inspect(i){
   const [,,name,story]=mistSites[i];
   activeSite=i;
@@ -189,6 +210,7 @@ function mountWalk(s,forest){
   show('<h2>'+mistSites[activeSite][2]+'</h2><p>'+text+'</p>'+back());
  }
  function describe(p){
+  if(area)return districtHint(s,area,p,option);
   if(!p)return '<small>'+(forest?(m.open?'尋找林中的微光':mistLead(m)):matchMedia('(pointer:coarse)').matches?'點地面走路，拖曳搖桿移動':'點地面或按 WASD／方向鍵走路　E 互動')+'</small>';
   if(forest)return option('✦　調查'+p.label,'use','gold');
   if(p.gate){
@@ -224,7 +246,8 @@ function mountWalk(s,forest){
  }
  function activate(){
   if(!near||!pop.hidden)return;
-  if(forest)inspect(near.i);
+  if(area&&near.spot!=null)visitSpot(near.spot);
+  else if(forest)inspect(near.i);
   else hint.querySelector('button:not(:disabled)')?.click();
  }
  root.addEventListener('click',e=>{
@@ -239,6 +262,10 @@ function mountWalk(s,forest){
   else if(key==='zoom'){zoom=!zoom;el.textContent=zoom?'放大':'全圖';camera()}
   else if(key==='origins')origins(!root.classList.contains('origins'));
   else if(key==='back')closePop();
+  else if(area&&key==='actions')show(districtActions(s,area)+back());
+  else if(area&&key==='depart')show(districtDeparture(s,area)+back());
+  else if(area&&key==='stamps')show(stampBook(s,area)+back());
+  else if(area&&key.startsWith('pickSpot-'))visitSpot(activeSite,+key.slice(9));
   else if(key==='notes')notes();
   else if(key==='guide'||key==='cross')take(key);
   else if(key.startsWith('pick'))take(Number(key.at(-1)));
@@ -257,7 +284,7 @@ function mountWalk(s,forest){
   const a=(e.clientX-box.left)/scale,b=(e.clientY-box.top)/scale;
   if(a<0||b<0||a>size||b>size)return;
   // Buildings have a larger hit area than their signs.
-  const dest=forest?null:pins.find(p=>{
+  const dest=area?pins.find(p=>p.k==null&&Math.hypot(a-p.a,b-p.b)<45):forest?null:pins.find(p=>{
    if(p.gate||p.k!=null)return false;
    const [,,,,u,v]=townStops[p.i];
    return Math.hypot(a-u,b-v)<(p.i===8?105:78);
@@ -321,6 +348,7 @@ function mountWalk(s,forest){
   if(d){
    distance+=d;direction=Math.abs(x-oldX)>Math.abs(y-oldY)?(x<oldX?-1:1):(y<oldY?2:0);
    rememberPos();if(forest)reveal();
+   if(area)uncoverSpots(s,area,pins,x,y);
    track();refresh();
   }
   if(dirty&&(!d||now-lastSave>650))flush();

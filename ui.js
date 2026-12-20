@@ -136,7 +136,7 @@ function priceChoices(s){
 function playNotes(){
  const topics=[
  ['第一天，先煮晴橙露','每天 9:00 至 21:00，每月 7 天。先煉晴橙露，交一瓶給小壯，下午開店賣剩下的。新藥預設上架。點「已上架」可撤下。','每次讀書或煉藥花 2 小時。累積 200 點經驗升一級，兩本書各開放新的一章，最多五章。'],
- ['散步與探索','外出後，點地面或地名走路，也能用搖桿、方向鍵或 WASD。靠近居民或建築後，按畫面下方的按鈕或 E。散步不扣時間，拜訪時才計入交通。快選保留原本的地圖。','在港口、森林、燈塔、海岸或外島點探索，進入迴音林。每日首次進入花 1 小時，當天可免費重返。每晚提燈回復兩格，走過的路和音符會記在地圖上。'],
+ ['散步與探索','點地面或地名走路，也能用搖桿、方向鍵或 WASD。靠近後按下方按鈕或 E 互動。散步、調查不扣時間。','景點裡的金光藏著線索。走近看看，點左上角的地名可翻閱集章冊。「行動」可採集、辦事或切到近景。退潮時穿過月影海岸的鳥居還能探訪洞窟。','從鎮上或螢草林深處進入迴音林。每日首次進入花 1 小時，當天可免費重返。每晚提燈回復兩格，走過的路和音符會記在地圖上。'],
  ['採集、補料與天氣','材料不夠就點「找材料」。採集每次 1 小時，每趟首次採集得一份星露。港口材料攤每天 9:00 至 17:00 輪賣三種材料，各限購兩份。','點日期下的天氣看四季採集簿。季節、時間和天氣符合時，限定材料會隨採集帶回，每種每天一份，市集不賣。','月影海岸退潮後可穿過鳥居，到洞窟採潮汐晶。漲潮會自動回岸。外島有晚香花、夜露菇和星砂，霧天還有白霧果。'],
  ['煉藥、星露與潮眠藻','快煉、手作都花 2 小時。手作選一味先下鍋，其餘材料會自動加入。裝瓶前都可以調整，關閉不耗材。','研磨、火候和攪拌每答對一項就多一顆星，成功率提升 2%。雨雪天火力加一檔，最高旺火。二星、三星成功時額外獲得 1、2 點經驗。','三星且第一味選對，就會煉出隱藏香調。每種初次成功都能獲得一份星露，配方會記在圖鑑裡。失敗留下的餘燼炭，會自動讓下一次有失敗風險的手作提高 5% 成功率。','一般藥水每鍋三瓶。成功時自動用一份星露多做一瓶。失敗也會耗材，有潮眠藻就自動用一份救回整鍋。引航星燈限一盞，不能出售。','9:00 至 17:00 到港口問阿湛「今天撈到什麼？」第一次一定有潮眠藻，之後每天一次，兩顆心後機率從 30% 升至 50%。','在採集簿用一份限定素材製成花草露，下一鍋原本有失敗風險的藥必定成功，採集紀錄保留。'],
  ['開店、評價與圖示','🕐 時間　👥 來客　🤝 成交率　🧪 瓶數　🪙 星幣　★ 評價　💧 星露　✨ 經驗　♥ 好感','一次開店 1 至 4 小時，13:00 至 17:00 人最多。評價愈高，客人愈常來。流行藥水售價 ×1.2，客人會先買。',...priceNotes],
@@ -496,13 +496,14 @@ function render(){
  document.querySelector('#lights').hidden=scene.hidden;
  document.querySelector('#signature').textContent=s&&s.turn<yearDays?'店舖評價 '+s.reputation+'　✦　訂單 '+s.orders+'/12':'霧汐鎮　✦　月光藥房';
  scene.className=s?.closing?'night':s?['morning','','night'][phase(s.hour)]:'';
- let html=!s?cover():s.closing&&!lateFair(s)?closeOfDay(s):panel==='map'||panel==='mist'?walkPage(s,panel==='mist'):s.trip?outing(s):panel==='directory'?townPage(s):s.queue.length?dialog(s):s.turn===yearDays?finale(s):home(s);
+ const area=!panel&&!chat&&canRoam(s)&&!s.trip.nearView?areaFor(s):null;
+ let html=!s?cover():s.closing&&!lateFair(s)?closeOfDay(s):panel==='map'||panel==='mist'||area?walkPage(s,panel==='mist',area):s.trip?outing(s):panel==='directory'?townPage(s):s.queue.length?dialog(s):s.turn===yearDays?finale(s):home(s);
  if(panel&&!['map','directory','mist'].includes(panel)){
   const [title,body]=contents(s);
   html='<div inert>'+html+'</div><div class="shade" id="backdrop"><section role="dialog" aria-label="'+title+'" class="panel"><div class="line"><h2>'+title+'</h2>'+btn('×','close','close')+'</div>'+body+'</section></div>';
  }
  app.innerHTML=html;
- if(panel==='map'||panel==='mist')mountWalk(s,panel==='mist');
+ if(panel==='map'||panel==='mist'||area)mountWalk(s,panel==='mist',area);
  if(panel==='craft')updateCraft(s);
  // Fetch just the next illustration while the player reads the current line.
  if(!panel&&s?.queue.length>1){
@@ -549,7 +550,11 @@ function command(cmd){
    s.trip.fromStreet=true;
    if(enterMist(s))panel='mist';
    break;
-  case 'trail':if(!chat&&enterMist(s))panel='mist';break;
+  case 'panorama':if(canRoam(s))s.trip.nearView=true;break;
+  case 'trail':if(canRoam(s))delete s.trip.nearView;break;
+  case 'deepWoods':
+   if(!chat&&canRoam(s)&&s.trip.place===2&&enterMist(s))panel='mist';
+   break;
   case 'mistExit':if(s?.mist)s.mist.inside=false;break;
   case 'sound':toggleSound();break;
   case 'style':pixel=!pixel;break;
@@ -564,7 +569,9 @@ function command(cmd){
    if(s.trip?.place===7&&s.hour<tide(s)&&!chat&&!s.queue.length&&fits(s,tide(s)-s.hour))advance(s,tide(s)-s.hour);
    break;
   case 'cave':
-   if(s.trip?.place===7&&ebb(s)&&!chat&&!s.queue.length)s.trip.cave=!s.trip.cave;
+   if(s.trip?.place===7&&ebb(s)&&!chat&&!s.queue.length){
+    s.trip.cave=!s.trip.cave;delete s.trip.nearView;
+   }
    break;
   case 'quiz':case 'observe':case 'errand':case 'sail':
    if(prev==='venue'){

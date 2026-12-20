@@ -53,13 +53,13 @@ const forestGround=[
  [24,643,292,581,279],[26,935,415,864,432]
 ];
 const walkGrid=6,groundCache=[];
-function groundFor(forest){
- const id=Number(forest);
+function groundFor(forest,area=null){
+ const id=area?'zone-'+area.art:Number(forest);
  if(groundCache[id])return groundCache[id];
  const size=forest?1254:960,n=size/walkGrid,open=new Uint8Array(n*n);
  const at=(x,y)=>Math.round(y/walkGrid)*n+Math.round(x/walkGrid);
  const point=i=>[i%n*walkGrid,Math.floor(i/n)*walkGrid];
- for(const [r,...line] of forest?forestGround:townGround){
+ for(const [r,...line] of area?area.ground:forest?forestGround:townGround){
   for(let j=2;j<line.length;j+=2){
    const x=line[j-2],y=line[j-1],dx=line[j]-x,dy=line[j+1]-y;
    const steps=Math.ceil(Math.hypot(dx,dy)/3);
@@ -101,7 +101,7 @@ function groundFor(forest){
  return groundCache[id]={size,point,nearest,route,can:(x,y)=>!!open[at(x,y)]};
 }
 
-const mistEntrances={0:[948,1000],1:[994,315],2:[283,424],7:[204,1093],8:[1125,710]};
+const mistEntrances={2:[283,424]};
 const mistSites=[
  // x, y, name, discovery, choice of two rewards
  [232,310,'逆流瀑布','水珠往天上跑。第一枚音符藏在石縫，摸起來涼涼的。','低音','dew','chime'],
@@ -125,7 +125,7 @@ function enterMist(s){
  if(m?.day!==s.turn){
   if(!fits(s,1)||s.trailDay===s.turn)return false;
   m=s.mist??={notes:[false,false,false],seen:[],open:false};
-  m.day=s.turn;m.picks=[];m.position=t.cave?[1080,654]:mistEntrances[t.place].slice();
+  m.day=s.turn;m.picks=[];m.position=mistEntrances[t.place].slice();
   m.wisp=[7,8,9][(s.turn+month(s))%3];
   advance(s,1);
  }
