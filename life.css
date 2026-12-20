@@ -1,0 +1,128 @@
+/* Locals go from their own work station to a short shared conversation.
+   Every beat uses the same clock. Hit areas move with their sprites. */
+.street{--beat:16s;--pace:var(--beat) linear -.6s infinite}
+.street.rainy{--beat:13s}
+.street.snowy{--beat:19s}
+.street .resident{--size:min(27dvh,26vw);min-width:44px;min-height:44px}
+.street .resident.r3{--size:min(18dvh,21vw)}
+.street .resident.r7{--size:min(24dvh,26vw)}
+.street .nametag{font-size:clamp(13px,2dvh,17px);padding:1px 11px}
+.street .nametag small{font-size:.8em;color:#ffd897}
+.street .resident:hover .nametag small{color:#773022}
+.street .avatar{width:var(--size);margin:auto}
+.street .avatar *{pointer-events:none}
+.street .sprite{transform-origin:50% 87%}
+.street .secondWalker{--stride:-1;--raincloth:#387e88}
+.street .firstWalker{--stride:1;--raincloth:#a44b3c}
+.street .strolling{animation:streetWalk var(--pace)}
+.street .strolling .sprite{background-image:none;animation:streetBob var(--pace)}
+.street .strolling .sprite:before,.street .stepLeft,.street .stepRight{position:absolute;inset:0;display:block;content:"";background-image:url("assets/cast.webp");background-size:inherit;background-position:inherit}
+.street .strolling .sprite:before{clip-path:inset(0 0 18%)}
+.street .stepLeft{clip-path:inset(81% 50% 0 0);animation:leftBoot var(--pace)}
+.street .stepRight{clip-path:inset(81% 0 0 50%);animation:rightBoot var(--pace)}
+@keyframes streetWalk{
+ 0%,3%,78%,100%{left:var(--stall)}
+ 19%,62%{left:var(--near)}
+}
+@keyframes streetBob{
+ 0%,3%,7%,11%,15%,19%,28%,41%,53%,62%,66%,70%,74%,78%,100%{transform:none}
+ 5%,9%,13%,17%{transform:translateY(-2.2%) rotate(calc(var(--stride)*2deg))}
+ 64%,68%,72%,76%{transform:translateY(-2.2%) rotate(calc(var(--stride)*-2deg))}
+ 22%,24%,48%{transform:translateY(1.5%) rotate(calc(var(--stride)*3deg))}
+ 23%,45%,51%{transform:none}
+ 87%{transform:rotate(calc(var(--stride)*-4deg))}
+}
+@keyframes leftBoot{
+ 0%,3%,7%,11%,15%,19%,62%,66%,70%,74%,78%,100%{transform:none}
+ 5%,13%,68%,76%{transform:translate(4%,-4%)}
+ 9%,17%,64%,72%{transform:translate(-2%,2%)}
+}
+@keyframes rightBoot{
+ 0%,3%,7%,11%,15%,19%,62%,66%,70%,74%,78%,100%{transform:none}
+ 5%,13%,68%,76%{transform:translate(2%,2%)}
+ 9%,17%,64%,72%{transform:translate(-4%,-4%)}
+}
+/* A short jump and a longer pause suit the cat's seated sprite. */
+.street .pouncing{animation:streetPounce var(--pace)}
+.street .pouncing .sprite{animation:catJump var(--pace)}
+.street .pouncing .avatar:before{animation:catShadow var(--pace)}
+@keyframes streetPounce{
+ 0%,10%,73%,100%{left:var(--stall)}
+ 15%,68%{left:var(--near)}
+}
+@keyframes catJump{
+ 0%,8%,17%,32%,38%,65%,76%,100%{transform:none}
+ 10%,15%,68%,73%{transform:translateY(4%) rotate(-3deg)}
+ 12.5%,70.5%{transform:translateY(-25%) rotate(5deg)}
+ 23%,36%,86%{transform:rotate(6deg)}
+}
+@keyframes catShadow{
+ 0%,10%,15%,68%,73%,100%{opacity:1;transform:none}
+ 12.5%,70.5%{opacity:.4;transform:scaleX(.65)}
+}
+.streetLine,.streetUmbrella,.floater,.snooze,.coldBreath,.streetLight,.testFizz,.breadSteam,.starGleam{display:block;position:absolute;pointer-events:none}
+.streetLine{opacity:0;bottom:102%;left:50%;translate:-50% 0;white-space:nowrap;line-height:1.45;border:2px solid #734638;border-radius:14px;padding:5px 11px;color:#513634;background:#fffae9;box-shadow:0 3px 0 #46293c27;font-size:clamp(13px,2dvh,17px);letter-spacing:.02em;animation:streetSay var(--pace)}
+.streetLine:after{content:"";position:absolute;left:calc(50% - 5px);bottom:-6px;width:8px;height:8px;rotate:45deg;background:inherit;border:solid #734638;border-width:0 2px 2px 0}
+.street .secondWalker .streetLine{animation-name:streetAnswer}
+@keyframes streetSay{
+ 0%,18%,39%,100%{opacity:0;transform:translateY(4px)}
+ 20%,37%{opacity:1;transform:none}
+}
+@keyframes streetAnswer{
+ 0%,38%,60%,100%{opacity:0;transform:translateY(4px)}
+ 40%,58%{opacity:1;transform:none}
+}
+.street .angler .sprite{animation:anglerNap var(--pace)}
+.street .floater{top:65%;left:76%;width:5%;height:6%;border-radius:50%;background:#ffaf56;box-shadow:0 0 6px 2px #ffc347;animation:bobberBite var(--pace)}
+.street .snooze{right:6%;top:8%;font:900 clamp(14px,2.3dvh,23px) Georgia,serif;color:white;text-shadow:1px 2px 2px #323049;opacity:0;animation:anglerSnore var(--pace)}
+@keyframes bobberBite{
+ 0%,18%,23%,27%,34%,51%,75%,100%{opacity:.3;transform:none}
+ 21%,25%,30%,49%,72%{opacity:1;transform:translateY(55%)}
+}
+@keyframes anglerNap{
+ 0%,10%,37%,46%,60%,71%,100%{transform:none}
+ 23%,85%{transform:rotate(5deg)}
+ 39%,43%{transform:translateY(-4%) rotate(-2deg)}
+}
+@keyframes anglerSnore{
+ 0%,13%,80%{opacity:0;transform:none}
+ 7%,21%,85%{opacity:1}
+ 12%,32%,99%,100%{opacity:0;transform:translate(100%,-120%) scale(1.4)}
+}
+.streetUmbrella{width:107%;top:-16%;left:-4%;height:48%;border-radius:54% 54% 0 0/98% 98% 0 0;background:repeating-conic-gradient(from 108deg at 50% 3%,var(--raincloth) 0 24deg,#fff2d5 25deg 48deg);border:2px solid #534058;box-shadow:0 3px 0 #6e3e3c;transform-origin:center bottom;animation:umbrellaWind 5s ease-in-out alternate infinite}
+.streetUmbrella:before{content:'';position:absolute;bottom:100%;left:48%;border-radius:4px 4px 0 0;width:4%;height:13%;background:#543b40}
+.street .streetUmbrella~.streetLine{bottom:121%}
+@keyframes umbrellaWind{from{rotate:-5deg}to{rotate:4deg}}
+.coldBreath,.breadSteam{top:29%;left:57%;width:19%;height:8%;opacity:0;filter:blur(3px);border-radius:50%;background:#fff;animation:streetSteam 3.4s ease-out infinite}
+.breadSteam{top:47%;left:27%}
+@keyframes streetSteam{
+ 0%,80%,100%{opacity:0}
+ 24%{opacity:.9}
+ 80%,100%{transform:translate(40%,-270%) scale(1.5)}
+}
+.streetLight{width:57%;aspect-ratio:1;top:35%;left:34%;background:radial-gradient(#ffe79988,transparent 65%);mix-blend-mode:screen;animation:streetLamp 2.7s ease-in-out infinite alternate}
+.street .r0 .streetLight{left:1%;top:37%}
+.street .r2 .streetLight{left:3%;top:14%}
+@keyframes streetLamp{to{opacity:.5;scale:.65}}
+.testFizz{top:37%;left:27%;width:5%;aspect-ratio:1;border-radius:50%;background:#a7edc4;box-shadow:0 -4px 5px #e7fdd2;animation:streetSteam 2.1s linear infinite}
+.starGleam{top:19%;left:38%;color:#ffffc8;text-shadow:0 0 6px #f90;animation:streetLamp 1s ease-in-out alternate infinite}
+.outing.talking .street .avatar>:not(.sprite){display:none}
+.outing.talking .street .resident,.outing.talking .street .avatar *{animation:none}
+.street:has(.resident:focus-visible) *,.street:has(.resident:active) *,.street:has(.resident:focus-visible) .avatar:before,[inert] .street *{animation-play-state:paused}
+@media(hover:hover){
+ .street:has(.resident:hover) *,.street:has(.resident:hover) .avatar:before{animation-play-state:paused}
+}
+@media(max-height:475px){
+ .street .resident{--size:20dvh;--base:56%}
+ .street .resident.r3{--size:16dvh}
+ .street .resident.r7{--size:19dvh}
+ .streetLine{font-size:12px;padding:2px 7px}
+ .street .nametag{font-size:12px;padding:0 7px}
+}
+@media(max-width:390px){.street .nametag{padding:2px 6px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){
+ .street *,.street .avatar:before{animation:none!important}
+ .streetLine{opacity:1;max-width:29vw;white-space:normal;text-wrap:balance}
+ .street .floater{opacity:.4}
+ .street .resident{transition:none}
+}

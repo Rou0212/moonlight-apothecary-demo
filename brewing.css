@@ -1,0 +1,119 @@
+/* Small controls stay in a dedicated bench so one-tap batches still fit the list. */
+.brewPair{display:grid;gap:5px;flex:none}
+.panel .brewPair button{min-height:38px;padding:4px 13px;font-size:15px}
+.panel .brewPair .green{background:#27605c;color:#fff8d9}
+.brewPair button+button{font-size:14px}
+.brewIntro{padding:4px 0 10px;border-bottom:1px dashed #cfad82;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brewIntro b,.brewIntro small{display:block}
+.brewIntro b{color:#285656}
+.brewIntro small{font-size:13px}
+.aromaNote{border-top:1px dashed #b99962;margin-top:8px;padding-top:9px;font-size:14px}
+.aromaNote b,.brewGift{color:#26685d}
+.aromaNote small{display:block}
+.panel:has(.craftBench,.handReceipt){max-width:542px}
+.panel:has(.craftBench)>.line:first-child{padding-block:10px;margin-bottom:10px}
+.craftBench{font-size:15px}
+.craftBench button{min-height:42px;font:600 15px/1.45 "Microsoft JhengHei","PingFang TC",sans-serif;letter-spacing:.02em}
+.brewScene,.brewFlask{
+ position:relative;isolation:isolate;overflow:hidden;border-radius:16px;
+ background:radial-gradient(ellipse at 50% 100%,#db9051a1,transparent 60%),linear-gradient(#282546 0,#443250 81%,#ac6b4d 81%,#724135 86%,#4e2c32 100%);
+ height:clamp(145px,25dvh,214px);color:#fff7dc
+}
+.brewScene:before,.brewFlask:before{
+ content:"";position:absolute;inset:-4px;background:var(--shop) center 52%/cover;
+ opacity:.29;filter:blur(1.5px);z-index:-1
+}
+.brewHearth{position:relative;width:max-content;max-width:100%;height:100%;margin:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.brewHearth:active{cursor:grabbing}
+.brewHearth>*{pointer-events:none}
+.potArt{height:100%;width:auto;max-width:100%;display:block}
+.potArt .hearthFlame{transform-origin:50% 89%;animation:craftFlicker .42s infinite alternate ease-in-out;transition:scale .24s}
+.potArt .tonic{filter:grayscale(.86)}
+.hasBrew .tonic{filter:drop-shadow(0 -2px 6px var(--tint))}
+.brewHearth[data-fire="off"] .hearthFlame{scale:.83 .29;opacity:.45}
+.brewHearth[data-fire="0"] .hearthFlame{scale:.88 .54}
+.brewHearth[data-fire="1"] .hearthFlame{scale:1 .82}
+.brewHearth[data-fire="2"] .hearthFlame{scale:1.04 1.25;filter:drop-shadow(0 0 8px #ffa357)}
+@keyframes craftFlicker{to{transform:skewX(4deg) scaleY(.9)}}
+.brewHearth:not([data-spin="off"]) .spoonTurn{transform-origin:49% 31%;animation:craftSwirl 1.37s infinite linear}
+.brewHearth[data-spin="0"] .spoonTurn{animation-direction:reverse}
+@keyframes craftSwirl{
+ 0%,100%{transform:translate(-38px,0) rotate(-37deg)}
+ 25%{transform:translate(0,-7px) rotate(-25deg)}
+ 50%{transform:translate(53px,0) rotate(12deg)}
+ 75%{transform:translate(0,7px) rotate(-25deg)}
+}
+.brewBubbles i{position:absolute;top:31%;width:5.2%;aspect-ratio:1;opacity:0;border-radius:100%;background:radial-gradient(circle at 32% 25%,#fff8d9 10%,transparent 23%),var(--tint);box-shadow:0 0 8px var(--tint);border:1px solid #fff6db}
+.brewHearth:not([data-fire="off"]) .brewBubbles i{animation:craftSteam 1.85s ease-out infinite}
+.brewHearth[data-fire="0"] .brewBubbles i{animation-duration:2.65s}
+.brewHearth[data-fire="2"] .brewBubbles i{animation-duration:1.12s}
+@keyframes craftSteam{0%{transform:scale(.12)}24%{opacity:.85}75%,100%{transform:translate(13px,-48px) scale(.68);opacity:0}}
+.addToPot{position:absolute;top:12%;left:34%;font-size:31px;opacity:0;color:#ffeca4}
+.potWeather,.potQuality,.brewSeal{position:absolute;pointer-events:none}
+.potWeather,.potQuality{top:11px;background:#211d35ce;border:1px solid #dfc08488;border-radius:24px;padding:3px 11px;font-size:14px}
+.potWeather{left:11px}.potQuality{right:11px;color:#ffe095;letter-spacing:.08em}
+.brewSeal{right:4%;bottom:9%;background:#342544aa;padding:5px;border:1.5px solid #d5ab74;border-radius:34%}
+.brewMortar{position:absolute;left:3%;bottom:4%;width:16%;max-width:78px;pointer-events:none;filter:drop-shadow(0 4px 3px #29132477)}
+.brewFeedback{display:flex;align-items:center;gap:10px;min-height:60px;color:#625043}
+.brewFeedback .craftHintBtn{padding:5px 9px;flex:none;font-size:13px;min-height:36px;border-radius:24px}
+.brewHint{font-size:14px;line-height:1.46}
+.brewKnobs{display:flex;gap:7px;align-items:center;margin-bottom:8px}
+.brewKnobs>b{flex:0 0 57px;color:#715140;text-align:center;font-size:15px}
+.brewKnobs.nextDial>b{color:#27635e;border-bottom:2px solid #5ba697}
+.brewKnobs .craftDial{min-width:0;flex:1 1 0;padding:5px 2px;border-radius:12px;box-shadow:0 2px 0 #9b724327}
+.brewKnobs .craftDial[aria-pressed="true"]{color:#fffbde;border-color:#246054;background:#28645d;box-shadow:inset 0 0 0 2px #28645d,inset 0 0 0 3px #ffdfa063}
+.brewFinish{display:flex;align-items:center;justify-content:space-between;margin-top:15px;border-top:1px dashed #c3a87e;padding-top:13px;gap:10px}
+.brewOdds{color:#784b28;font-size:13px}
+.brewOdds b{font-size:15px;color:#215750}
+.brewOdds small{display:block;font-size:14px}
+.brewFinish button{min-width:40%;font-size:17px}
+.handReceipt{text-align:center}
+.brewFlask{display:grid;place-items:center;height:clamp(150px,29dvh,236px);margin-bottom:12px}
+.brewFlask .vial{display:block;width:min(24dvh,170px);animation:bottleUp .64s ease-out both;filter:drop-shadow(0 0 15px #ffdfad)}
+.brewFlask>span:not(.vial){font-size:65px}
+@keyframes bottleUp{from{opacity:0;transform:translateY(36px) scale(.5) rotate(-12deg)}}
+.handReceipt strong{font-size:24px;color:#275955}
+.brewMarks{font-size:20px;letter-spacing:3px;color:#99531c}
+.handReceipt p{margin-block:5px}
+.handReceipt .albumNav{margin-top:17px}
+@media(max-width:480px){
+ .craftBench .brewScene{height:clamp(121px,22dvh,165px)}
+ .brewKnobs{gap:4px}
+ .brewKnobs>b{font-size:13px;flex-basis:43px}
+ .brewKnobs .craftDial{font-size:14px;padding:4px 0}
+ .potWeather,.potQuality{top:6px;font-size:12px;padding:2px 6px}
+ .potWeather{left:6px}.potQuality{right:6px}
+ .brewSeal{right:2%;bottom:3%;padding:3px}
+ .brewSeal .tile{width:38px}
+ .brewFeedback{gap:6px;min-height:55px}
+ .brewHint{font-size:13px}
+ .brewIntro{font-size:14px}
+ .brewIntro small{font-size:12px}
+ .brewIntro button{font-size:14px;flex:none}
+ .panel:has(.craftBench) h2{font-size:20px}
+}
+@media(max-width:350px){
+ .brewKnobs:has(button:nth-of-type(3)) .craftDial{font-size:13px;letter-spacing:0}
+}
+@media(max-height:680px){
+ .panel:has(.craftBench)>.line:first-child{padding-block:5px;margin-bottom:6px}
+ .brewFinish{padding-top:6px;margin-top:8px}
+ .brewKnobs{margin-bottom:5px}
+ .brewOdds small{font-size:12px}
+}
+@media(max-height:485px) and (orientation:landscape){
+ .panel:has(.craftBench){width:min(95vw,752px);max-width:none;padding-bottom:8px}
+ .craftBench{display:grid;grid-template-columns:37% 1fr;gap:4px 10px}
+ .craftBench .brewScene{grid-area:1/1/4/2;align-self:center;height:134px}
+ .brewFeedback{grid-area:4/1/6/2}
+ .brewKnobs{grid-column:2;margin-bottom:0}
+ .brewKnobs .craftDial{min-height:37px;padding:4px 0;font-size:14px}
+ .brewFinish{grid-column:2;margin:0;padding-top:4px}
+ .brewSeal .tile{width:30px}
+ .brewSeal{right:2%;bottom:3%;padding:3px}
+ .potWeather,.potQuality{top:6px;font-size:12px;padding:2px 6px}
+ .potWeather{left:6px}.potQuality{right:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .brewHearth *, .brewFlask .vial{animation:none!important}
+}

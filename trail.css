@@ -1,0 +1,52 @@
+.trailGame{--leaf:#305e51;--sand:#ffefca;color:#523728;text-align:center}
+.trailIcon{display:inline-block;vertical-align:middle;width:26px;aspect-ratio:1;background:url(assets/trail.webp) no-repeat 0 0/400% 400%;pointer-events:none}
+.trailGame .trailTop,.trailFoot,.trailLoot,.paperControls{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.trailTop{font-size:15px;margin:6px auto 12px}
+.trailTop b{color:var(--leaf);font-size:18px}
+.trailBoard{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,1fr);aspect-ratio:5/4;width:min(100%,60dvh,458px);margin:auto;background:radial-gradient(ellipse at 50% 42%,#91be9a 5%,#597e68);border:5px solid #75523a;border-radius:16px;overflow:hidden;box-shadow:0 2px 0 #d3a669,inset 0 0 17px #25353955}
+.trailBoard.season夏{background:linear-gradient(35deg,#3a757b,#a2cdaf)}
+.trailBoard.season秋{background:linear-gradient(70deg,#b37643,#e4bf75)}
+.trailBoard.season冬{background:linear-gradient(60deg,#7b90a6,#cee4eb)}
+.trailBoard svg{position:absolute;inset:0;pointer-events:none;fill:none;stroke:#fff3b3;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;z-index:1}
+.trailBoard button{position:relative;border:1px solid #f9ebda52;border-radius:0;min-width:0;min-height:0;box-shadow:none;display:grid;place-items:center;padding:0;background:#2846411f}
+.trailBoard button:disabled{opacity:1;filter:none}
+.trailBoard button:nth-child(odd){background:#fcf9c511}
+.trailBoard button .trailIcon{position:absolute;width:68%;filter:drop-shadow(0 3px 1px #29392a42)}
+.trailBoard button.open{background-color:#fff6be9c;box-shadow:inset 0 0 0 2px #fef2ba}
+.trailBoard button.open:hover{background:#ffe4a4;transform:none}
+.trailBoard button.open:empty:after,.trailBoard button.past i{display:block;content:"";width:16%;aspect-ratio:1;border-radius:50%;background:#ffe6a8;border:2px solid #ba8652}
+.trailBoard button.here .trailIcon{width:83%;z-index:2}
+.trailBoard button:focus-visible{outline:3px solid #492951;outline-offset:-4px}
+.trailLoot{justify-content:center;gap:4px;min-height:47px;font-size:15px;flex-wrap:wrap;color:#285545;font-weight:600}
+.trailFoot button.green{flex:1}
+.trailGame small{display:block;margin:10px auto 4px;font-size:13px}
+.tripbar .trailEntry{color:#ffeeac;background:#315569;border:1px solid #f9c675}
+.tripbar:has(.trailEntry) .fieldActions{flex:none}
+.paperPuzzle{width:min(94%,840px,125dvh);overflow:auto;max-height:95%;background:#1b2138;color:#fff5d7;border:1px solid #e3c67f;box-shadow:0 10px 52px #1f132778;border-radius:17px}
+.paperPieces{aspect-ratio:16/9;width:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.paperPieces button{background:url(assets/cg/salt04.webp) no-repeat 0 0 / 300% 200%;border:2px solid #613f31;padding:0;min-height:0;transition:none;box-shadow:inset 0 0 0 1px #fff3b677;border-radius:5px}
+.paperPieces button[aria-pressed=true]{box-shadow:inset 0 0 0 5px #ffeb93;transform:translateY(-3px);z-index:1;filter:brightness(1.12)}
+.paperControls{padding:16px 22px;line-height:1.5}
+.paperControls button{color:#ffe098;flex:none}
+.tale .answers .foldBoat{color:#322033;background:#ffdf92}
+@media(max-width:640px){
+ .trailTop,.trailLoot{font-size:13px}
+ .trailTop b{font-size:15px}
+ .trailTop .trailIcon{width:21px}
+ .paperControls{font-size:14px;padding:12px}
+ .paperControls button{padding:7px}
+ .tripbar:has(.trailEntry){display:block}
+ .tripbar:has(.trailEntry) .fieldActions{margin-top:5px}
+ .tripbar:has(.trailEntry) .fieldActions button{flex:1;padding:6px 2px;white-space:normal}
+ .tripbar:has(.trailEntry) .grow small br{display:none}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .trailGame{display:grid;grid-template-columns: min(48%,83dvh) 1fr;gap:6px 14px;align-items:center}
+ .trailBoard{grid-column:1;grid-row:1/5;width:min(100%,76dvh)}
+ .trailGame .trailTop{flex-wrap:wrap;justify-content:center;font-size:13px;gap:4px;margin:0}
+ .trailLoot,.trailGame small{margin:0;font-size:13px;min-height:0}
+ .trailFoot button{padding:6px 8px;font-size:13px}
+ .trailFoot .trailIcon{display:none}
+ .paperControls{padding:7px 12px;font-size:14px}
+ .paperControls button{padding:6px}
+}
