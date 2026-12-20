@@ -165,3 +165,19 @@
  .townMist *,.fromStory .panel,.fromStory.dialog,.fromStory .dialog,.fromStory .tale,.fromStory .conversation,.fromSpeaker .conversation,
  .fromSpeaker>.paintedView,.fromStory>.paintedView,.dialog p,.words p{animation:none!important}
 }
+
+/* Shared controls; scene hotspots, illustrations and receipt containers keep their art. */
+#app :is(.panel,.cover,.conversation,.tripbar,.walkTools,.townHead) button:not(.tally,.saleStage,.artwork,.tale,.resident,.anlinPet) {
+ background:#fff6e0;color:#4b3025;border-color:#c7a979;
+}
+#app button:is(.gold,[data-cmd^="sell "],[data-cmd="handCork"],[data-cmd="deliver"],[data-cmd="sendRush"],[data-cmd="sleep"],[data-cmd="rtGo"],[data-cmd^="brew "]):not(.cover .demoButton) {
+ background:linear-gradient(#ffe9aa,#edb964);color:#412833;border-color:#d6a956;
+}
+#app button:is(.close,.bye,.mapHome,[data-cmd="close"],[data-cmd="bye"],[data-cmd="return"],[data-cmd="streetBack"],[data-cmd="dcDone"],[data-cmd="declineRush"]){
+ background:transparent;color:inherit;border-color:transparent;box-shadow:none;min-height:44px;
+}
+#app .panel button:is(.active,[aria-pressed="true"]){
+ background:#fff6e0;color:#4b3025;outline:2px solid #986838;outline-offset:-3px;
+}
+#app button:focus-visible{outline:2px solid #cb904f;outline-offset:2px}
+#app :is(.panel,.cover) button:disabled{opacity:.55}

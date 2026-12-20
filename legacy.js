@@ -30,10 +30,10 @@ function currentCareer(s){
 }
 function ambitions(s){
  const rows=careerMeasures(s),available=careerOptions(s),picked=currentCareer(s);
- return '<p class="minor">達成條件就能選擇年末職業。若有多項符合，未指定時會採用清單中第一項。職業和拆信夥伴分開決定。</p>'+
+ return '<p class="minor">未指定時，依清單順序選第一個達標職業</p>'+
  rows.map((tests,i)=>{
   const ready=available.includes(i);
-  return '<article class="careerRow"><div><b>'+careers[i][0]+'</b>'+tests.map(([tag,n,min])=>'<small>'+(n>=min?'✓ ':'')+tag+'　'+money(n)+' / '+money(min)+'</small>').join('')+'</div>'+
+  return '<article class="careerRow"><div><b>'+careers[i][0]+'</b>'+tests.map(([tag,n,min])=>'<small>'+(n>=min?'達成・':'')+tag+'　'+money(n)+' / '+money(min)+'</small>').join('')+'</div>'+
    (ready&&s.ending==null?btn(i===picked?'已選定':'選這條路','aim '+i,i===picked?'active':'',i===picked):'<small>'+(ready?'達成':'尚未達成')+'</small>')+'</article>';
  }).join('')+btn(s.turn>=yearDays?'回到信封':'回成長手記',s.turn>=yearDays?'close':'growth','full');
 }
@@ -66,7 +66,7 @@ const secretEnd=[
 const secretReady=s=>s.oldPage&&Object.keys(s.pairs||{}).length>0;
 function secretEntry(s){
  if(!s.oldPage)return '';
- return btn((s.secret!=null?'重讀　':'✦ ')+(secretReady(s)?secretStory[0]:'書籤背後的信')+'<small>'+(secretReady(s)?'上一段旅程的回信':'接待任一組共同來訪後開啟')+'</small>','secret','full aimLink',!secretReady(s));
+ return btn((s.secret!=null?'重讀　':'')+(secretReady(s)?secretStory[0]:'書籤背後的信')+'<small>'+(secretReady(s)?'上一段旅程的回信':'接待任一組共同來訪後開啟')+'</small>','secret','full aimLink',!secretReady(s));
 }
 function secretPage(s){
  if(!secretReady(s))return '';
@@ -114,10 +114,10 @@ function memoryLink(){
 }
 function memoryShelf(s){
  const v=shelfMemory;
- const block=(title,list)=>'<details class="journal"><summary>'+title+'　'+list.length+'</summary><p>'+list.join('、')+'</p></details>';
- return '<p class="minor">完成旅程後留下的收藏。舊圖鑑可翻閱，這一年的配方和材料要親自取得。</p>'+
- block('已收集的結局',archive.map(i=>endings[i][0]))+block('走過的職業',v.careers.map(i=>careers[i][0]))+
- '<details class="journal"><summary>歷年藥水　'+v.vials.length+' / '+recipes.length+'</summary>'+v.vials.map(i=>row(tile(i,44,true),recipes[i][0],v.aromas.includes(i)?'✦ '+handNotes[i][0]:recipes[i][6])).join('')+'</details>'+
+ const block=(title,list)=>list.length?'<details class="journal"><summary>'+title+'　'+list.length+'</summary><p>'+list.join('、')+'</p></details>':'';
+ return '<p class="minor">歷年紀錄可重讀<br>本輪配方、材料需重新取得</p>'+
+ block('結局收藏',archive.map(i=>endings[i][0]))+block('走過的職業',v.careers.map(i=>careers[i][0]))+
+ '<details class="journal"><summary>歷年藥水　'+v.vials.length+' / '+recipes.length+'</summary>'+v.vials.map(i=>row(tile(i,44,true),recipes[i][0],v.aromas.includes(i)?''+handNotes[i][0]:recipes[i][6])).join('')+'</details>'+
  block('節慶紀念品',v.fairs.map(m=>fairs.find(f=>f.m===m).token))+
  block('來訪故事',v.stories.map(code=>{const d=duets[Math.floor(code/10)];return d.title+'・'+d.answers[code%10][0]}))+
  (v.letters.length?block('書籤裡的信',v.letters.map(i=>secretEnd[i][0])):'')+

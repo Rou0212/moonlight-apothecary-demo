@@ -63,14 +63,14 @@ const pairsWaiting=s=>duets.filter((_,i)=>pairReady(s,i)).length;
 const pairOpen=s=>!!s&&!s.trip&&!s.queue.length&&!s.closing&&s.turn<yearDays;
 function pairEntry(s){
  const n=pairsWaiting(s);
- return btn('兩個人的來訪'+(n?'　✦ 有 '+n+' 組在等妳':'　'+Object.keys(s.pairs||{}).length+' / 5')+'　›','pairs','full duoOpen');
+ return btn('兩個人的來訪'+(n?'　有 '+n+' 組在等妳':'　'+Object.keys(s.pairs||{}).length+' / 5')+'　›','pairs','full duoOpen');
 }
 const duetFace=(k,line)=>'<div class="duoLine">'+portrait(k,'record')+'<div><b>'+people[k].name+'</b><div>'+line+'</div></div></div>';
 function pairList(s){
- return '<p class="minor">在藥房接待兩位朋友。見面需要 1 小時，翻閱來信不扣時間。邀約會一直留到年底。</p>'+duets.map((d,i)=>{
+ return '<p class="minor">🕐 見面 1h　重讀 0h<br>可約到年底</p>'+duets.map((d,i)=>{
   const done=s.pairs?.[i],ok=pairReady(s,i);
-  const want=d.who.filter(k=>hearts(s,k)<d.hearts).map(k=>people[k].name+' 還差 '+(milestones[d.hearts-1]-s.affinity[k])+' 點');
-  return btn('<span class="duoFaces">'+d.who.map(k=>portrait(k,'record')).join('')+'</span><span><small>'+pairNames(d)+'</small><b>'+d.title+'</b><small>'+(done?'重讀　・　'+d.answers[done.choice][0]:ok?'✦ 可見面　›':[(month(s)<d.month?d.month+' 月起':''),...want].filter(Boolean).join('　'))+'</small></span>','pair '+i,'pairCard'+(ok?' ready':''),!done&&!ok);
+  const want=d.who.filter(k=>hearts(s,k)<d.hearts).map(k=>people[k].name+'差 '+(milestones[d.hearts-1]-s.affinity[k])+' 點');
+  return btn('<span class="duoFaces">'+d.who.map(k=>portrait(k,'record')).join('')+'</span><span><small>'+pairNames(d)+'</small><b>'+d.title+'</b><small>'+(done?'重讀　・　'+d.answers[done.choice][0]:ok?'可見面　›':[(month(s)<d.month?d.month+' 月起':''),...want].filter(Boolean).join('　'))+'</small></span>','pair '+i,'pairCard'+(ok?' ready':''),!done&&!ok);
  }).join('')+secretEntry(s)+btn('回手帳','book','full');
 }
 function pairStory(s,i){
@@ -81,7 +81,7 @@ function pairStory(s,i){
   body+='<div class="decision"><b>妳選了「'+a[0]+'」</b><p>'+a[2]+'</p>'+duetFace(d.who[0],a[3])+'<small>澄露心想　'+temperaments[record.temper][2]+'</small></div>';
   if(record.turn<s.turn)body+=duetFace(d.who[1],a[4]);
  }else if(pairReady(s,i)){
-  body+='<small>兩人好感各 +3（上限 100）・ 1 小時</small>'+d.answers.map((a,j)=>btn(a[0]+'<small>'+pairTokens[a[5]][1]+'</small>','join '+(10*i+j),'full duoChoice',!fits(s,1))).join('')+
+  body+='<small>♥ 各＋3，最高 100　🕐1h</small>'+d.answers.map((a,j)=>btn(a[0]+'<small>'+pairTokens[a[5]][1]+'</small>','join '+(10*i+j),'full duoChoice',!fits(s,1))).join('')+
    (!fits(s,1)?'<small>今天時間不夠，改天再見。</small>':planReminder(s,1));
  }
  return body+btn('回來訪簿','pairs','full');
@@ -125,7 +125,7 @@ const skillWords=[
 function skillButton(s,k){
  const [t,line]=skillWords[k];
  if(s.insights?.[k]!=null||growthTracks[t].score(s)<2)return '';
- return btn('✦ '+growthTracks[t].name+'　'+line+' · 15 分','insight '+k,'skillAsk',!fits(s,.25)||chatsToday(s,k)>=2);
+ return btn(line+'<small>'+growthTracks[t].name+'　🕐15 分</small>','insight '+k,'skillAsk',!fits(s,.25)||chatsToday(s,k)>=2);
 }
 function insight(s,k){
  if(!s?.trip||s.trip.invite||chat?.id!==k||s.queue.length||!skillWords[k]||!present(s,s.trip.place).includes(k)||
@@ -146,7 +146,7 @@ function talentJournal(s){
  return '<details class="journal"><summary>專長對話　'+Object.keys(s.insights||{}).length+' / 8</summary>'+
   skillWords.map(([t,q,a],k)=>{
    const known=s.insights?.[k]!=null,track=growthTracks[t];
-   return duetFace(k,known?'「'+a+'」':track.score(s)>=2?'✦ '+q+'<br><small>'+schedule(k)+'</small>':'還差 '+(2-track.score(s))+' 點'+track.name);
+   return duetFace(k,known?'「'+a+'」':track.score(s)>=2?''+q+'<br><small>'+schedule(k)+'</small>':'還差 '+(2-track.score(s))+' 點'+track.name);
   }).join('')+'</details>';
 }
 function closeFriend(s,k){

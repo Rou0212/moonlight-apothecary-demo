@@ -1,7 +1,6 @@
 /* Small controls stay in a dedicated bench so one-tap batches still fit the list. */
 .brewPair{display:grid;gap:5px;flex:none}
 .panel .brewPair button{min-height:38px;padding:4px 13px;font-size:15px}
-.panel .brewPair .green{background:#27605c;color:#fff8d9}
 .brewPair button+button{font-size:14px}
 .brewIntro{padding:4px 0 10px;border-bottom:1px dashed #cfad82;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brewIntro b,.brewIntro small{display:block}

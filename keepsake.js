@@ -18,6 +18,7 @@ function restoreDiary(s){
 }
 function beginYear(inherit){
  const s=start();
+ s.uiGuide={};
  if(inherit&&bookmark){
   s.oldPage={...bookmark};
   const i=s.oldPage.scent;
@@ -30,12 +31,12 @@ function beginYear(inherit){
 function oldPage(s){
  if(!s.oldPage)return '';
  const {title,scent}=s.oldPage,n=handNotes[scent];
- return '<details class="journal"><summary>上一段旅程　✦ '+escapeText(title)+'</summary>'+
- (n?'書籤上的香調是「'+n[0]+'」。做'+recipes[scent][0]+'時，先放入'+ingredients[n[1]][0]+'。':'書籤後有個歪歪的貓掌印。「今年也要陪妳吃飯。」')+'</details>';
+ return '<details class="journal"><summary>上一段旅程　'+escapeText(title)+'</summary>'+
+ (n?n[0]+'<br>'+recipes[scent][0]+' → '+ingredients[n[1]][0]+'先下':'書籤後有個歪歪的貓掌印。「今年也要陪妳吃飯。」')+'</details>';
 }
-const penMarks=['☾　月牙','❧　薄荷葉'];
+const penMarks=['月牙','薄荷葉'];
 function signatureOf(s){
- return ['澄露 ☾ 米菈','澄露 ❧ 米菈'][s.inkMark]||'';
+ return ['澄露・月牙・米菈','澄露・薄荷葉・米菈'][s.inkMark]||'';
 }
 const canSign=s=>s.paths?.[5]?.[1]===1&&s.bonds[5]===2&&s.letterDay?.[5]<s.turn&&!signatureOf(s);
 function signPanel(s){
@@ -75,7 +76,7 @@ function planReminder(s,h){
  const i=currentPin(s);
  if(i==null)return '';
  const k=actors[i],risk=planRisk(s,h),ap=planAt(s,i,h);
- const text=risk?'這樣安排會'+risk:ap?.ok?clock(ap.start)+' 見面，'+clock(ap.end)+' 回店'+(ap.extra&&ap.full?'，多陪 2h 到 '+clock(ap.end+ap.extra):''):'今天已來不及，改天再約';
+ const text=risk?'這樣安排會'+risk:ap?.ok?clock(ap.start)+' → '+clock(ap.end)+(ap.extra&&ap.full?'<br>＋2h → '+clock(ap.end+ap.extra):''):'今天已來不及，改天再約';
  return btn(people[k].name+'　'+text+'　›','plan','full planLink'+(risk?' caution':''));
 }
 function planTag(s){
@@ -90,16 +91,16 @@ function openPlan(s,i){
  let page='<div class="timelineBar"><b>'+month(s)+' 月 '+day(s)+' 日　'+clock(s.hour)+'</b><small>打烊前還有 '+freeHours(s)+' 小時</small></div>';
  if(message?.startsWith('營業 '))page+='<p class="planReceipt">'+escapeText(message)+'</p>';
  if(pick!=null&&!open.includes(pick)&&actors[pick]!=null){
-  return page+'<p class="box">今天已經趕不上和'+people[actors[pick]].name+'的約了，改天還能再約。</p>'+
+  return page+'<p class="box">'+people[actors[pick]].name+'・今日已過，可改天再約</p>'+
    (names?'<h3>今天還能去見誰？</h3><div class="planPicks">'+names+'</div>':'')+
    btn('取消今天的提醒','unpin','full')+btn('查看所有支線','paths','full')+btn('回藥房','close','green full');
  }
- if(chosen==null)return page+'<p class="box">今天沒有能趕上的邀約。到「同行的人」看看下次要在哪裡見面吧。</p>'+btn('查看支線','paths','green full')+btn('回藥房','close','full');
+ if(chosen==null)return page+'<p class="box">今天沒有可赴的約</p>'+btn('查看支線','paths','green full')+btn('回藥房','close','full');
  const ap=planAt(s,chosen),k=actors[chosen],step=nextVisit(s,chosen);
  page+='<div class="planPicks">'+names+'</div>'+
  '<div class="planScene">'+portrait(k,'record')+'<div><b>'+step[1]+'</b><small>'+people[k].name+'　・　'+storyPlace(ap.place)+'　單程 '+travel[ap.place]+'h</small></div></div>'+
  '<div class="timeLine"><span><b>'+clock(s.hour)+'</b>現在出發</span><i>›</i><span><b>'+clock(ap.start)+'</b>'+(ap.wait?'等 '+ap.wait+'h 後見面':'見面')+'</span><i>›</i><span><b>'+clock(ap.end)+'</b>回藥房</span></div>'+
- (ap.extra?'<div class="planExtra">'+(ap.full?'多陪 2 小時，最晚 '+clock(ap.latest)+' 出發，'+clock(ap.end+ap.extra)+' 回店。':'今天仍能見面。想多陪 2 小時，改天最晚 '+clock(ap.latest)+' 出發。')+'</div>':'')+
+ (ap.extra?'<div class="planExtra">'+(ap.full?'＋2h　最晚 '+clock(ap.latest)+' 出發，'+clock(ap.end+ap.extra)+' 回店。':'今天能見面，不能多陪<br>另日 ＋2h　最晚 '+clock(ap.latest)+' 出發。')+'</div>':'')+
  btn(ap.wait?'等候並赴約':'現在赴約','attend '+chosen,'green full')+
  '<h3>如果先開店…</h3><div class="planOptions">';
  for(let h=1;h<=4;h++){
@@ -109,7 +110,7 @@ function openPlan(s,i){
   const desc=!later?.ok?'今天趕不上':later.full?clock(later.end)+' 回店'+(later.extra?'，可多陪到 '+clock(later.end+later.extra):''):clock(later.end)+' 回店，無法多陪';
   page+=btn('<b>'+h+'h ・ '+clock(end)+' 收店</b><span>'+desc+'</span>','planShop '+(chosen*10+h),warn?'latePlan':'');
  }
- page+='</div><small>點時數會帶妳去貨架確認。收店後再決定要不要赴約。</small>'+
+ page+='</div><small>🕐 試排，去貨架才確認營業</small>'+
  (currentPin(s)===chosen?btn('取消今天的提醒','unpin','full'):btn('提醒我去找'+people[k].name,'rememberPlan '+chosen,'full'))+
  btn('查看所有支線','paths','full');
  return page;
@@ -143,8 +144,8 @@ function morningMail(s){
 function notesAvailable(s){
  return actors.filter((k,i)=>s.letterDay?.[i]<s.turn&&noteText(s,i)).length;
 }
-function mailPage(s){
- const ids=actors.map((_,i)=>i).filter(i=>s.letterDay?.[i]<s.turn&&noteText(s,i))
+function mailPage(s,route=null){
+ const ids=actors.map((_,i)=>i).filter(i=>(route==null||i===route)&&s.letterDay?.[i]<s.turn&&noteText(s,i))
  .sort((a,b)=>s.letterDay[b]-s.letterDay[a]);
  return ids.map(i=>{
   const k=actors[i],d=s.letterDay[i]+1;
@@ -160,7 +161,7 @@ function mailPage(s){
 }
 function mailEntry(s){
  const n=notesAvailable(s);
- return n?btn('✉　窗邊的便條　'+n+(canSign(s)?'　等妳簽名':''),'letters','full'):'';
+ return n?btn('窗邊的便條　'+n+(canSign(s)?'　等妳簽名':''),'letters','full'):'';
 }
 function catLedger(s){
  if(s.paths?.[0]?.[1]!==0)return '';
@@ -177,8 +178,8 @@ const excerpts=[
  [5,'七月三日','焦黑的那一頁','想陪米菈試到第五鍋，今天該幾點收店？'],
  [0,'四月三日','紅線的另一頭','港口起風了。小壯的圍巾牽著一卷紙。'],
  [3,'七月二日','夏夜燈會','最後一盞燈，妳想留給誰？'],
- [1,'十二月七日','拆開最後一封信','最後一小時，選擇想走的職業和一起拆信的夥伴。'],
- [0,'九月四日','兩個人的來訪','五組朋友都熟識妳了。聽聽小壯和米菈在研究什麼。']
+ [1,'十二月七日','拆開最後一封信','🕐 剩 1h，選職業與拆信夥伴'],
+ [0,'九月四日','兩個人的來訪','5 組來訪，含小壯和米菈']
 ];
 function sampleShelf(){
  return '<p class="sampleIntro">從故事中途開始。沿用當下的行程與材料，可以自在重選，不會取代旅程存檔。</p>'+

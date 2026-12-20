@@ -82,8 +82,8 @@ const anlinIcon=pose=>'<span aria-hidden="true" class="anlinIcon pose'+pose+'"><
 function anlinJournal(s){
  if(s.turn<afterFebruary)return '';
  if(!s.anlin)return btn('小壯番外　・　'+anlinTales[0][0],'welcomeCat 0','full green');
- return '<details class="journal anlinJournal"><summary>'+anlinIcon(1)+'Anlin 與小壯　'+s.anlin.seen.length+' / 3</summary>'+
-  anlinTales.map(([title],i)=>s.anlin.seen.includes(i)?btn(title+'　▸','welcomeCat '+i,'full'):
+ return '<details class="journal anlinJournal"><summary>'+anlinIcon(1)+'安林番外　'+s.anlin.seen.length+' / 3</summary>'+
+  anlinTales.map(([title],i)=>s.anlin.seen.includes(i)?btn(title,'welcomeCat '+i,'full'):
    '<small>'+(i===1?'在藥房陪 Anlin 玩紙箱':'傍晚五點後，陪 Anlin 看海')+'</small>').join('')+'</details>';
 }
 let greetingCat=false;

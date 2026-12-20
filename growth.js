@@ -25,18 +25,18 @@ function growthAroma(s){
 }
 function growthPrice(s){
  const shelf=s.stock.flatMap((_,i)=>sellable(s,i)?[i]:[]);
- if(!shelf.length)return '架上沒有可售藥水。先備貨，再來看看售價會怎麼變。';
+ if(!shelf.length)return '🧪 可售 0 瓶，先備貨';
  // Use current pricing, trend and reservations. Never record a real sale in a preview.
  const i=shelf.sort((a,b)=>glutFactor(s,a)-glutFactor(s,b)||sellable(s,b)-sellable(s,a))[0];
  const first=priceOf(s,i),name=recipes[i][0],n=Math.min(3,sellable(s,i));
  const future={...s,glut:s.glut.slice()};
  if(s.turn+1<yearDays&&day(s)!==7&&glutFactor(s,i)<.95){
   future.glut[i]*=.7;
-  return name+'今天先撤下，若定價不變，明早每瓶 '+first+' → '+priceOf(future,i)+' 幣。';
+  return name+'・撤架且定價不變<br>明早 🪙'+first+' → '+priceOf(future,i)+' 幣。';
  }
- if(n===1)return name+'只剩一瓶可售，今天掛牌 '+first+' 幣。';
+ if(n===1)return name+' ×1　🪙'+first+' 幣。';
  future.glut[i]=(s.glut[i]||0)+n-1;
- return name+'若連賣 '+n+' 瓶，首瓶 '+first+' 幣，第 '+n+' 瓶 '+priceOf(future,i)+' 幣。';
+ return name+'連售 '+n+' 瓶<br>第 1 → '+n+' 瓶　🪙'+first+' → '+priceOf(future,i);
 }
 function growthField(s){
  // Forecast a feasible departure, including both walks and the hour of gathering.
@@ -47,14 +47,14 @@ function growthField(s){
     if(s.specimens?.[id]||depart+2*travel[p]+1>21)continue;
     const candidate={turn,hour:depart+travel[p],trip:{place:p}};
     if(test(candidate)){
-     const date=turn===s.turn?'今天':month(candidate)+' 月 '+day(candidate)+' 日';
+     const date=turn===s.turn?'今日':month(candidate)+' 月 '+day(candidate)+' 日';
      const place=places[p];
-     return date+' '+clock(depart)+' 出發，'+clock(candidate.hour)+' 到'+place+'採'+name+'。';
+     return date+' '+clock(depart)+' → '+clock(candidate.hour)+'<br>'+place+'・'+name;
     }
    }
   }
  }
- return foundCount(s)===wilds.length?'採集簿已滿。下回想拿哪一種調花草露？':'這幾天找不到新材料，可以翻翻小滿號的航海日誌。';
+ return foundCount(s)===wilds.length?'採集簿已滿。下回想拿哪一種調花草露？':'近期無新材料，可看小滿號航線';
 }
 function growthHeart(s){
  // An ordinary visit lets us hand over a gift. A booked story visit does not.
@@ -71,38 +71,38 @@ function growthHeart(s){
   candidates.push({k,i,weight,gap,ready:item!=null});
  }
  const friend=candidates.sort((a,b)=>b.weight-a.weight)[0];
- if(!friend)return '今天把藥留給客人吧。朋友們更想聽妳聊聊近況。';
+ if(!friend)return '暫無送禮建議，可以聊聊';
  const {k,i,gap,ready}=friend;
- const gift=ready?'手邊有一瓶可以帶去。':reserved(s,i)?'別忘了先補貨，手邊的都留給訂單了。':'要留一瓶嗎？';
- return people[k].name+'喜歡'+recipes[i][0]+'。'+(gap>0&&gap<=12&&ready?'出門送一瓶，就夠下一章的好感了。':gift);
+ const gift=ready?'手邊有一瓶可以帶去。':reserved(s,i)?'已全數預留，需補貨':'要留一瓶嗎？';
+ return people[k].name+'喜歡'+recipes[i][0]+'。'+(gap>0&&gap<=12&&ready?'♥ 可達下章好感門檻':gift);
 }
 function growthHint(s,panel){
  const t=growthTracks.find(t=>t.panel===panel);
  if(!t||!s||s.turn>=yearDays||s.trip||t.score(s)<2)return '';
- return '<aside class="growthClue"><b>✦ '+t.gift+'</b> '+t.hint(s)+'</aside>';
+ return '<aside class="growthClue"><b>'+t.gift+'</b> '+t.hint(s)+'</aside>';
 }
 function growthButton(s){
- return btn('<span>✦ 澄露的成長手記</span><span>'+growthProfile(s).title+' ›</span>','growth','full growthLink');
+ return btn('<span>澄露的成長手記</span><span>'+growthProfile(s).title+' ›</span>','growth','full growthLink');
 }
 function growthPage(s){
  const profile=growthProfile(s);
  return '<section class="growthBook"><div class="growthHead">'+portrait(3,'record')+
   '<div><b>'+profile.title+'</b><div>'+profile.cat+'</div></div></div>'+
-  '<small>每項滿 2 點開啟提示和專長對話，滿 4 點獲得常駐效果。</small>'+
+  '<small>2 點 → 提示、專長話題<br>4 點 → 常駐效果</small>'+
   growthTracks.map((t,i)=>{
    const n=profile.scores[i],open=n>=2;
    return '<div class="growthTrack">'+tile(t.icon,38)+'<div><div class="growthLabel"><b>'+t.name+'</b><span>'+n+' / '+t.cap+'</span></div>'+
     '<progress max="'+t.cap+'" value="'+n+'" aria-label="'+t.name+'"></progress>'+
-    '<small>'+t.task+' ＋1</small><small class="'+(n>=4?'unlocked':'')+'">'+(n>=4?'✦ ':'4 點　')+talentPerks[i]+'</small></div>'+
+    '<small>'+t.task+' ＋1</small><small class="'+(n>=4?'unlocked':'')+'">'+(n>=4?'':'4 點　')+talentPerks[i]+'</small></div>'+
     btn(t.gift+' ›<small>'+(open?'查看提示':'還差 '+(2-n)+' 點')+'</small>',t.panel,open?'green':'')+'</div>';
   }).join('')+careerLink(s)+talentJournal(s)+pairEntry(s)+
   btn('回手帳','book','full')+'</section>';
 }
 function growthDusk(s){
  if(!s.lastDay)return '';
- if(s.turn===1)return '<small>✦ 翻翻手帳，看看澄露今天學會了什麼。</small>';
+ if(s.turn===1)return '<small>今日紀錄已收進手帳</small>';
  if(s.lastDay.day!==7||s.turn===yearDays)return '';
- return '<small>✦ 月末手記　'+growthProfile(s).title+'</small>';
+ return '<small>月末手記　'+growthProfile(s).title+'</small>';
 }
 // The second half of a keepsake belongs to the companion chosen at the end.
 // The lost-shop ending must work on the road, too.
@@ -146,7 +146,7 @@ function fairToday(s){
 }
 function fairEntry(s){
  const f=fairToday(s);
- return f?btn('✦ '+f.title+'　'+(s.fairReviews?.[f.m]?'看鎮民的評語':'參加節慶競賽')+' ›','review','full fairLink'):'';
+ return f?btn(''+f.title+'　'+(s.fairReviews?.[f.m]?'看鎮民的評語':'參加節慶競賽')+' ›','review','full fairLink'):'';
 }
 const tournaments={
  4:['花藝評選','初採材料',s=>Math.min(20,foundCount(s)*4),'蒔婆婆的風鈴草籃'],
@@ -178,7 +178,7 @@ function fairReceipt(s,f){
  const [track,label,piece,judge,quote,extra]=entry;
  return '<article class="fairMemo"><div>'+portrait(judge,'record')+'<div><b>'+f.title+' · '+piece+'</b><small>'+label+'</small></div></div>'+
   (r.place?'<div class="fairScore"><b>'+medals[r.place]+'　'+r.total+' 分</b><small>'+fairPrize[r.place]+'（評價上限 100）</small></div>':'<small>往年的評語</small>')+
-  '<p>'+people[judge].name+'「'+quote+'」</p>'+(r.honed?'<small>✦ '+growthTracks[track].name+'　'+extra+'</small>':'')+'</article>';
+  '<p>'+people[judge].name+'「'+quote+'」</p>'+(r.honed?'<small>'+growthTracks[track].name+'　'+extra+'</small>':'')+'</article>';
 }
 function fairPage(s){
  const f=fairToday(s),back=btn('回手帳','book','full');
@@ -187,14 +187,14 @@ function fairPage(s){
  if(receipt)return receipt+'<small>結果已寫進手帳。</small>'+back;
  const [title,factor,,rival]=tournaments[f.m],q=fairQuestions[f.m],name=recipes[f.k][0],bring=freeBottle(s,f.k);
  return '<div class="growthHead">'+tile(f.k,48,true)+'<div><b>'+title+'</b><div>'+q.prompt+'</div></div></div>'+
-  '<p class="minor">對手「'+rival+'」得了 79 分。80 分拿首獎，65 分起是優選。每場選一次，送出後立即評分，不耗時。</p>'+
+  '<p class="minor">'+rival+'　79 分<br>首獎 ≥80　優選 ≥65<br>限 1 次　立即評分　🕐0h</p>'+
   q.entries.map(([track,label],i)=>{
    const r=judging(s,f,i),t=growthTracks[track];
    return '<article class="entryCard"><b>'+label+'</b><small>基礎 45 ＋ '+t.name+' '+r.talent+' ＋ '+factor+' '+r.season+'</small>'+
     btn('直接參賽　'+r.total+' 分','fairSubmit '+i,'full')+
     btn('附上'+name+' ×1　'+(r.total+10)+' 分','fairBottle '+i,'green full',!bring)+'</article>';
   }).join('')+(bring?'':btn(s.stock[f.k]?name+' 已為訂單預留，去備貨':'先調製'+name+'　›','lab','full'))+
-  '<small>附藥會用掉一瓶庫存，加 10 分。參賽不會動用訂單預留品。</small>'+back;
+  '<small>🧪−1 → ＋10 分<br>不使用預留品</small>'+back;
 }
 function fairMementos(s){
  const cards=fairs.map(f=>fairReceipt(s,f)).filter(Boolean);

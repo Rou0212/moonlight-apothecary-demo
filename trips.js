@@ -48,7 +48,7 @@ const kelpIcon='<img class="kelpIcon" alt="" src="assets/kelp.webp">';
 let chat=null;
 const portrait=(k,extra='')=>k===fisher?'<span class="headshot fisherFace '+extra+'"></span>':'<span class="headshot '+extra+'" style="background-position:'+k*100/6+'% 50%"></span>';
 function faceIcon(face,size=48){
- if(face===narrator||face===child)return '<span class="taleMark" aria-hidden="true">'+(face===child?'❀':'☾')+'</span>';
+ if(face===narrator||face===child)return '<span class="taleMark" aria-hidden="true">'+(face===child?'孩子':'旁白')+'</span>';
  if(face===9)return '<span class="tile calm" style="--sz:'+size+'px"></span>';
  if(face===3||face>=6)return portrait(faces.indexOf(face),'record');
  return tile(face,size);
@@ -65,10 +65,11 @@ function locationHint(s,k){
   if(loc>=0)return s.turn===83&&phase(s.hour)+j>=3?'本年度已離開':(phase(s.hour)+j>=3?'明日':'')+slots[t]+'在'+places[loc];
  }
 }
-const schedule=k=>shifts.flatMap((groups,t)=>{
- const i=groups.findIndex(g=>g.includes(k));
- return i<0?[]:[slots[t]+'・'+places[i]];
-}).join('　');
+function schedule(k){
+ const locations=shifts.map(groups=>groups.findIndex(group=>group.includes(k)));
+ if(locations[0]>=0&&locations.every(location=>location===locations[0]))return '全天・'+places[locations[0]];
+ return locations.flatMap((location,t)=>location<0?[]:[slots[t]+'・'+places[location]]).join('<br>');
+}
 const heartBar=(s,k)=>'<span class="heartBar" aria-label="好感 '+hearts(s,k)+' 顆心"><b>'+'♥'.repeat(hearts(s,k))+'</b>'+'♡'.repeat(5-hearts(s,k))+'</span>';
 function meetingLabel(s,i){
  const stage=s.bonds[i],step=routes[i][stage];
@@ -76,25 +77,29 @@ function meetingLabel(s,i){
 }
 function routeHint(s,i){
  const stage=s.bonds[i],k=actors[i],step=routes[i][stage];
- if(!step)return '✓ 全章完成・還清後可一起拆信';
+ if(!step)return '全章完成・還清後可一起拆信';
  const gap=stage?milestones[required[stage]-1]-s.affinity[k]:0;
  return '〈'+step[1]+'〉'+step[0]+' 月起<br>'+meetingLabel(s,i)+(gap>0?'<br>還差 '+gap+' 點好感':'');
 }
-function pathsPage(s){
+function pathsPage(s,inBook=false){
  const list=actors.map((k,i)=>{
   const stage=s.bonds[i],ap=appointment(s,i);
   const chosen=s.paths?.[i]?.[1];
-  const detail=chosen==null?'':'<div class="savedPath">✦ '+routes[i][1][5][chosen].label+'</div>';
+  const detail=chosen==null?'':'<div class="savedPath">'+routes[i][1][5][chosen].label+'</div>';
+  const info='喜歡 '+favorite[k].map(j=>recipes[j][0]).join('、')+(s.gifted[k]===month(s)?'・已送禮':'')+'<br>'+schedule(k);
+  const letter=s.letterDay?.[i]<s.turn&&noteText(s,i);
+  const [track,question,answer]=skillWords[k];
+  const insightLine=s.insights?.[k]!=null?answer:growthTracks[track].score(s)>=2?question:'';
   const title=people[k].name+'　'+routeTitles[i];
   const time=ap?.ok?(ap.wait?'等 '+ap.wait+'h・':'')+clock(ap.start)+' 見面 → '+clock(ap.end)+' 回店'+(ap.extra?'<br>多陪 2h，最晚 '+clock(ap.latest)+' 出發':''):ap?'今天已錯過':'';
   return {i,rank:ap?.ok?(ap.wait?1:0):stage===3?4:ap?2:3,html:
-   '<article class="thread">'+row(portrait(k,'record'),title,heartBar(s,k)+'　'+stage+' / 3 章')+
-   '<div>'+routeHint(s,i)+'</div>'+detail+(time?'<small>'+time+'</small>':'')+
+   '<article class="thread">'+row(portrait(k,'record'),title,heartBar(s,k)+'　'+stage+' / 3 章<br>'+info)+
+   '<div>'+routeHint(s,i)+'</div>'+detail+(insightLine?'<details><summary>專長對話</summary><p>'+insightLine+'</p></details>':'')+(time?'<small>'+time+'</small>':'')+
    '<div class="threadTools">'+(ap?.ok?btn(ap.wait?'等候並赴約':'現在赴約','attend '+i,'green'):stage<3?btn('查看地圖','map'):'')+
-   (stage?btn('重讀故事','reread '+i):'')+'</div></article>'};
+   (stage?btn('重讀故事','reread '+i):'')+(k===fisher?btn('人物誌','fisher'):'')+(letter?btn('窗邊的便條','letters '+i):'')+'</div></article>'};
  });
- return '<div class="outingNote"><b>'+dateLine(s)+'</b><span>每章 🕐 1h　💰 200</span><small>另計等待與往返。第 2 章的選擇會影響第 3 章。</small></div>'+
- list.sort((a,b)=>a.rank-b.rank).map(x=>x.html).join('')+btn('回手帳','book','full');
+ return '<div class="outingNote"><b>'+dateLine(s)+'</b><span>每章 🕐 1h　🪙 200</span><small>🕐 等候及往返另計</small></div>'+
+ list.sort((a,b)=>a.rank-b.rank).map(x=>x.html).join('')+(inBook?'':btn('回手帳','book','full'));
 }
 function readPath(s,i){
  return btn('‹ 回到同行的人','paths')+routes[i].slice(0,s.bonds[i]).map(([,title],stage)=>{
@@ -106,25 +111,25 @@ function readPath(s,i){
    return illustration+'<p class="memoryLine '+(face===narrator?'setting':'')+'">'+(face===narrator?'':'<b>'+names[face]+'</b>　')+words+'</p>';
   }).join('');
   return '<details class="chapterRead" '+(stage===s.bonds[i]-1?'open':'')+'><summary>第 '+(stage+1)+' 章　'+title+'</summary>'+
-   (chosen==null?'':'<div class="savedPath">✦ '+routes[i][stage][5][chosen].label+'</div>')+(text||'舊存檔未收錄這一章的逐句對話。')+'</details>';
+   (chosen==null?'':'<div class="savedPath">'+routes[i][stage][5][chosen].label+'</div>')+(text||'舊存檔未收錄這一章的逐句對話。')+'</details>';
  }).join('');
 }
 const giftThanks=[
  '今晚，也許我能一覺睡到第一班船進港。','這林子裡悶得很，正好！來，妳也喝一口。','這瓶潮音蜜，夠我在海上聽一路的歌了。','……橘子味的。留給我，妳不准分給海鷗。','有了霧行水，下回就能早點到林子裡採花。','把它擱在櫥窗裡，晚歸的人也能看見麵包店。','拾光墨！我終於能讀那張舊星圖了。','海風都裝好了？那我可以在這裡多躺一會兒了。'
 ];
 const haulNote=(s,i)=>goods(i)+' 各 '+haul[i]+' 份'+(i===2&&s.bonds[2]?'、薄荷 +1':'')+' ＋ 星露';
-const fieldBtn=s=>btn('❧ 四季採集簿　'+foundCount(s)+' / '+wilds.length,'fields','full green');
+const fieldBtn=s=>btn('四季採集簿　'+foundCount(s)+' / '+wilds.length,'fields','full green');
 function forecast(s){
  const cells=[];
  for(let j=0;j<4&&s.turn+j<yearDays;j++){
   const d={turn:s.turn+j};
-  cells.push('<div><small>'+(j?month(d)+'/'+day(d):'今天')+'</small><strong>'+weatherIcon[weather(d)]+' '+weather(d)+'</strong><small>'+tide(d)+'–'+(tide(d)+3)+' 時</small>'+(day(d)===4?'<small>滿月</small>':'')+'</div>');
+  cells.push('<div><small>'+(j?month(d)+'/'+day(d):'今天')+'</small><strong>'+weather(d)+'</strong><small>'+tide(d)+'–'+(tide(d)+3)+' 時</small>'+(day(d)===4?'<small>滿月</small>':'')+'</div>');
  }
- return '<div class="forecast">'+cells.join('')+'</div><small>🌊 下排為退潮時間<br>🌕 每月 4 日 17:00 起，燈塔可採月光花。</small>';
+ return '<div class="forecast">'+cells.join('')+'</div><small>🌊 下排為退潮時間<br>滿月 4 日 17:00 起</small>';
 }
 function voyageCard(s){
  const n=s.sailing||0,step=voyage[n];
- if(!step)return '<p class="box">✦ 船員已平安回家。手帳可重溫三段航程。</p>';
+ if(!step)return '<p class="box">3/3　重讀見故事回顧</p>';
  const [p,m,k,title]=step,need=voyageNeed(s);
  return '<article class="box"><b>小滿號航線　'+(n+1)+'/3</b><p>'+places[p]+'・'+title+'<br>'+m+' 月起，'+(k===8?'攜帶引航星燈，會保留':'使用'+recipes[k][0]+' × 1')+'</p>'+
  (need?'<small>'+need+'</small>':btn(title+'　🕐 1h','sail','green full'))+'</article>';
@@ -132,14 +137,14 @@ function voyageCard(s){
 function fieldBook(s){
  const n=foundCount(s);
  return '<h3>'+skyLabel(s)+'　'+tideLine(s)+'</h3>'+forecast(s)+
- '<h3>限定採集　'+n+' / '+wilds.length+'</h3><div class="outingNote"><b>每種每日 1 份・市集無售</b><span>採集時符合條件就會自動帶回。</span><small>🌿 1 份可製花草露，保留紀錄。下次煉製成功率未滿 100% 的藥必定成功。</small></div>'+
- (n===wilds.length?'<div class="box">✦ 四季採集家　小壯在最後一頁蓋了一枚墨色爪印。</div>':'')+
+ '<h3>限定材料　已採 '+n+' / '+wilds.length+'</h3>'+
+ (n===wilds.length?'<div class="box">四季採集家　小壯在最後一頁蓋了一枚墨色爪印。</div>':'')+
  (s.infusion?'<div class="box">已備好'+s.infusion+'花草露</div>':'')+
- wilds.map(([name,icon,p,rule,,desc],j)=>{
+ wilds.map(([name,,p,rule,,desc],j)=>{
   const item=s.specimens?.[j],first=item&&{turn:item.first};
-  return row('<span class="wildIcon">'+(item?icon:'◇')+'</span>',name+(item?' × '+item.qty:''),places[p]+'・'+rule+
+  return row('',name+(item?' × '+item.qty:''),places[p]+'・'+rule+
    (item?'<br>'+month(first)+' 月 '+day(first)+' 日初採。'+desc:'')+(item?.last===s.turn?'<br>今日已採':''),
-   item?.qty&&!s.infusion&&!s.trip?btn('製露','infuse '+j):'');
+   item?.qty&&!s.infusion&&!s.trip?'<div><small>消耗 1 份，採集紀錄保留<br>下一鍋有失敗風險時必成</small>'+btn('製露','infuse '+j)+'</div>':'');
  }).join('')+voyageCard(s)+btn('回地圖','map','full green');
 }
 // Short atlas label, real-world inspiration, and the witch's field note.
@@ -163,19 +168,19 @@ function postcards(){
  }).join('')+btn('回手帳','book','full green');
 }
 function venue(s){
- const p=s.trip.place,late=!fits(s,1),stamp='<p>✓ 今日已完成</p>';
+ const p=s.trip.place,late=!fits(s,1),stamp='<p>今日已完成</p>';
  let body='';
  if(p===4)body=s.today.errand?stamp:'<div class="outingNote"><b>每日 2 選 1　🕐 1h</b><small>保留月單與大型委託用藥。</small></div>'+posted(s).map(j=>{
   const [text,k,g]=errands[j];
-  return '<article class="box">'+text+'<p>'+recipes[k][0]+' × 1 → '+ingredients[g][3]+' '+ingredients[g][0]+' × 2</p>'+btn(freeBottle(s,k)?'交付'+recipes[k][0]:s.stock[k]?'已留給訂單':'庫存不足','errand '+j,'full green',late||!freeBottle(s,k))+'</article>';
+  return '<article class="box">'+text+'<p>'+recipes[k][0]+' × 1 → '+ingredients[g][0]+' × 2</p>'+btn(freeBottle(s,k)?'交付'+recipes[k][0]:s.stock[k]?'已留給訂單':'庫存不足','errand '+j,'full green',late||!freeBottle(s,k))+'</article>';
  }).join('');
  if(p===5)body=forecast(s)+(s.today.observed?stamp:btn('轉動星盤　✨ 星砂 × 1　🕐 1h','observe','full green',late));
  if(p===6){
   const [name,tip]=lessons[s.turn%lessons.length];
   body=s.today.quiz?stamp:'<div class="outingNote"><b>'+name+'　・　米菈的示範</b><span>'+tip+'</span></div>'+btn('一起試藥　1h・星露 +1','practice','green full',late);
  }
- if(p===7)body='<div class="outingNote"><b>🌊 '+tideLine(s)+'</b><span>退潮時採集可得潮汐晶</span><small>每天首次採到就會收入採集簿。</small></div>';
- if(p===8)body='<div class="outingNote"><b>🪻 晚香花　🍄 夜露菇　✨ 星砂</b><span>起霧時另有白霧果。</span></div>';
+ if(p===7)body='<div class="outingNote"><b>🌊 '+tideLine(s)+'</b><span>🌊 退潮 → 潮汐晶</span></div>';
+ if(p===8)body='<div class="outingNote"><b>晚香花　夜露菇　星砂</b><span>起霧時另有白霧果。</span></div>';
  return (late?'<p>已預留回程，剩餘不足 1h。</p>':'')+body+([5,7,8].includes(p)?voyageCard(s):'')+btn('回到'+places[p],'close','full');
 }
 const fieldSpecials=(s,i)=>availableWilds(s,i).map(j=>wilds[j][0]).join('、');
@@ -189,11 +194,11 @@ function townPage(s){
   const at=projected(s,i),ok=fits(s,travel[i]*2),names=present(at,i).map(k=>people[k].name).join('、');
   const story=fits(s,travel[i]*2+1)&&storiesAt(at,i).length;
   const rare=fits(s,travel[i]*2+1)&&fieldSpecials(at,i);
-  const feature=rare?'✦ '+rare:i===7?'🌊 '+tideLine(s):i===8?'🪻 🍄 ✨':venueTitles[i]||goods(i);
+  const feature=rare?''+rare:i===7?'🌊 '+tideLine(s):i===8?'晚香花、夜露菇、星砂':venueTitles[i]||goods(i);
   return '<button class="destination" data-cmd="visit '+i+'" '+(ok?'':'disabled')+'><span class="view '+(i===7&&ebb(at)?'shore lowtide':landscapes[i])+' light'+phase(s.hour)+'"></span><span class="grow"><strong>'+places[i]+'</strong>　'+(ok?'往返 '+travel[i]*2+'h':'時間不足')+
-  '<span>'+(story?'<em>✦ 新故事</em> ':'')+(names?names+'・':'')+(rare?'<em>'+feature+'</em>':feature)+'</span></span><b>›</b></button>';
+  '<span>'+(story?'<em>新故事</em> ':'')+(names?names+'・':'')+(rare?'<em>'+feature+'</em>':feature)+'</span></span><b>›</b></button>';
  }).join('');
- return '<div class="town phase'+phase(s.hour)+'"><div class="atlasPage"><div class="line townHead"><h2>霧汐鎮</h2><span>'+dateLine(s)+'</span>'+btn('回街上','map','mapHome')+'</div><div class="atlasBody"><div><div class="district">'+pins+'</div><div class="skyTab">'+btn(skyLabel(s)+'　'+tideLine(s)+'　›','fields','full green')+'</div></div><div class="destList"><p>'+btn('四季採集簿','fields','meetLink')+btn('✦ 支線赴約','paths','meetLink')+'</p><div class="ways">'+rows+'</div></div></div></div></div>';
+ return '<div class="town phase'+phase(s.hour)+'"><div class="atlasPage"><div class="line townHead"><h2>霧汐鎮</h2><span>'+dateLine(s)+'</span>'+btn('回街上','map','mapHome')+'</div><div class="atlasBody"><div><div class="district">'+pins+'</div><div class="skyTab">'+btn(skyLabel(s)+'　'+tideLine(s)+'　›','fields','full green')+'</div></div><div class="destList"><p>'+btn('四季採集簿','fields','meetLink')+btn('支線赴約','paths','meetLink')+'</p><div class="ways">'+rows+'</div></div></div></div></div>';
 }
 function atmosphere(s,i){
  if(i>=3&&i<=6)return '';
@@ -206,7 +211,7 @@ function fieldBar(s,i,status,guest,star){
  const task=venueTitles[i]?btn(venueTitles[i],'venue','venueBtn'):'';
  const tideBtn=i!==7?'':s.hour<tide(s)?btn('等退潮<br>'+(tide(s)-s.hour)+'h','waitTide','venueBtn'):'';
  if(i===3)return '<div class="tripbar badge"><div class="grow"><b>洛恩在藥房門口</b></div>'+btn('回藥房','return','gold')+'</div>';
- const lead=rare?'✦ '+rare:star.length?'✦ '+star.map(k=>people[k].name).join('、')+' 有新故事':info||venueHints[i]||storyPlace(i);
+ const lead=rare?''+rare:star.length?''+star.map(k=>people[k].name).join('、')+' 有新故事':info||venueHints[i]||storyPlace(i);
  const detail=i===7?'🌊 '+tideLine(s):info?(s.trip.gathers?'已採 '+s.trip.gathers+' 次':'首採 💧 星露 +'+(extraDew(s)?2:1)+''):'🕐 1h';
  const gathered=s.trip.receipt;
  const feedback=gathered&&!gathered.startsWith('✦')?'<div class="tripLoot badge" role="status">'+chipify(gathered)+'</div>':'';
@@ -220,23 +225,23 @@ function personButton(s,k,idx,scene){
  const pose=streetPose(scene,k,idx);
  return `<button class="resident r${k} ${star?'storyStar':''} ${pose.kind}" aria-label="和${n}對話${star?'，有新故事':tip}" data-cmd="talk ${k}" data-actor="${k}" style="${pose.position}">
  <span class="avatar" aria-hidden="true">${pose.art}</span>
- <span class="nametag">${star?'✦ ':''}${n}${short?' <small title="'+tip+'">差 '+short+' ♥</small>':''}</span></button>`;
+ <span class="nametag">${star?'':''}${n}${short?' <small title="'+tip+'">差 '+short+' ♥</small>':''}</span></button>`;
 }
 function lessonOffer(s,k){
  if(k===4&&!s.taught[k]&&hearts(s,k)>=3&&s.bonds[5]<2){
   const invitation=s.bonds[5]?'七月起，傍晚來螢草林陪我試一鍋。':'三月起，上午來螢草林找我比一場吧。';
-  return '<small class="choiceNote">✦ 焦黑的殘頁　「'+invitation+'」</small>';
+  return '<small class="choiceNote">焦黑的殘頁　「'+invitation+'」</small>';
  }
- return lessonReady(s,k)?btn('✦ 學習'+recipes[lessonId(k)][0],'learn','gold'):'';
+ return lessonReady(s,k)?btn('學習'+recipes[lessonId(k)][0],'learn','gold'):'';
 }
 function conversationActions(s,k,topic){
  const decision=pendingReply(s);
- if(decision)return '<div class="choiceNote">'+(s.trip.scripted&&s.trip.decision===1?'✦ 對方會記得妳的回答，第三章也會跟著改變。':'想怎麼回答？')+'</div>'+
+ if(decision)return '<div class="choiceNote">'+(s.trip.scripted&&s.trip.decision===1?'回答會影響第 3 章':'想怎麼回答？')+'</div>'+
   decision.map(({label,bill,gain,extra},j)=>{
    const late=!fits(s,1+extra);
-   return btn(label+'<small>♥ +'+gain+(bill?'　💰 −'+bill:'')+(extra?'　🕐 +'+extra+'h':'')+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
+   return btn(label+'<small>♥ +'+gain+(bill?'　🪙 −'+bill:'')+(extra?'　🕐 +'+extra+'h':'')+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
   }).join('');
- if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage gold" aria-label="繼續對話">▸</button>';
+ if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage gold" aria-label="繼續對話">繼續</button>';
  if(s.trip.invite)return btn('回藥房　'+clock(s.hour+travel[s.trip.place]),'next','gold');
  if(s.queue.length&&!shifts[phase(s.hour)][s.trip.place].includes(k))return btn('道別','next','gold');
  if(s.queue.length)return btn('繼續聊','follow','gold')+btn('結束對話','next');
@@ -261,7 +266,7 @@ function speak(s){
  const line=story?story[2]:chat.lesson?'這是我一直很喜歡的配方。把它記在妳的藥簿裡吧，我也準備了一份材料給妳。':chat.gift?(chat.item===favorite[k][0]?giftThanks[k]:extraThanks[k]):chat.catchResult?catchLines[chat.catchResult]:topic?topic[1]:streetGreeting(s,k);
  const received=!story&&['first','gift'].includes(chat.catchResult);
  const main=actors.indexOf(k),chapter=s.trip.decision!==undefined?s.trip.decision+1:s.bonds[main];
- const title=story?'✦ '+story[1]+(s.trip.scripted&&chapter?' '+chapter+'/3':''):chat.lesson?'學會'+recipes[chat.lesson][0]:chat.gift?'送出'+recipes[chat.item][0]:topic?topic[0]:who.role;
+ const title=story?''+story[1]+(s.trip.scripted&&chapter?' '+chapter+'/3':''):chat.lesson?'學會'+recipes[chat.lesson][0]:chat.gift?'送出'+recipes[chat.item][0]:topic?topic[0]:who.role;
  const face=story?story[0]:faces[k];
  const [mood,words]=readMood(line),pic=story?pictureFor(story):'';
  if(story&&(face===narrator||pic))return taleCard(s,words,pic,s.queue.length>1?'':conversationActions(s,k,topic));
@@ -273,7 +278,7 @@ function speak(s){
   <div class="words"><div><strong>${names[face]}</strong><small>${title} ${story?'':heartBar(s,k)}</small></div>
   <p aria-live="polite">${words}</p>
   ${reward?'<div class="taleReward" role="status">'+chipify(reward)+'</div>':''}
-  <div class="answers">${progress?btn('✦ '+progress[1]+'　🕐 1h'+(progress[5].some(a=>a.extra)?(fits(s,3)?'（可多陪 2h）':'（多陪 2h 需 17:00 抵達）'):''),'beginStory '+k,'gold',!fits(s,1)):''}${conversationActions(s,k,topic)}</div></div></section>`;
+  <div class="answers">${progress?btn(''+progress[1]+'　🕐 1h'+(progress[5].some(a=>a.extra)?(fits(s,3)?'（可多陪 2h）':'（多陪 2h 需 17:00 抵達）'):''),'beginStory '+k,'gold',!fits(s,1)):''}${conversationActions(s,k,topic)}</div></div></section>`;
 }
 function outing(s){
  const i=s.trip.place;
@@ -283,7 +288,7 @@ function outing(s){
    '<div class="arrival">'+location+sound()+'</div>'+speak(s)+'</section>';
  }
  const star=fits(s,1)?storiesAt(s,i):[];
- const guest=star.filter(k=>!present(s,i).includes(k)).map(k=>btn('✦ 找'+people[k].name+'　🕐 1h','guest '+k,'meetLink')).join('');
+ const guest=star.filter(k=>!present(s,i).includes(k)).map(k=>btn('找'+people[k].name+'　🕐 1h','guest '+k,'meetLink')).join('');
  const tracking=s.trip.recipe;
  const status=tracking==null?'':recipes[tracking][0]+(missing(s,tracking).length?'還缺'+shortageText(s,tracking):'已備齊');
  const stand=i===0?btn(s.hour<17?'材料攤':'已收攤','market','stallBtn',s.hour>=17):'';

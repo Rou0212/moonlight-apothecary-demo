@@ -10,7 +10,7 @@ function walkPage(s){
  <div class="walkPins"></div><div class="walkGoal" hidden></div>
  <div class="heroFeet"><i></i></div></div></div>
  <div class="walkBar">
- <div class="walkTitle"><span class="compassRose">✦</span><div><b>霧汐鎮</b>
+ <div class="walkTitle"><div><b>霧汐鎮</b>
  <small>${dateLine(s)+'・'+weather(s)}</small></div></div>
  <div class="walkTools">
  <button data-walk="zoom">全圖</button>${btn('快選','directory')}
@@ -45,7 +45,7 @@ function mountWalk(s,arrival=true){
     const label=i===3?'月光藥房':places[i],at=projected(s,i);
     const star=i!==3&&fits(s,travel[i]*2+1)&&storiesAt(at,i).length;
     const view=scenicViews[landscapes[i]];
-    const caption='<span>'+(star?'✦ ':'')+label+'</span>'+(view?'<span class="realPlace">'+view[0]+'</span>':'');
+    const caption='<span>'+(star?'有新故事・':'')+label+'</span>'+(view?'<span class="realPlace">'+view[0]+'</span>':'');
     pin(u,v,caption,label,{i,a,b,view},'townSign'+(star?' storyHere':'')+(i===3?' myHouse':''));
     if(i===3)continue;
     for(const [idx,k] of present(at,i).entries()){
@@ -96,7 +96,7 @@ function mountWalk(s,arrival=true){
   stick.firstChild.style.transform='';stick.classList.remove('held');
  }
  function describe(p){
-  if(!p)return '<small>'+(matchMedia('(pointer:coarse)').matches?'點地面走路，拖曳搖桿移動':'點地面或按 WASD／方向鍵走路　E 互動')+'</small>';
+  if(!p)return '<small>'+(matchMedia('(pointer:coarse)').matches?'點地或拖搖桿移動':'點地走路　E 互動')+'</small>';
   if(p.i===3)return btn('進入藥房','close','gold');
   const ok=fits(s,2*travel[p.i]);
   const label=(p.k!=null?'找'+p.label:p.i===8?'搭船去外島':'前往'+p.label);

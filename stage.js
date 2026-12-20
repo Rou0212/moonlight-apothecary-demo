@@ -130,7 +130,7 @@ function partMist(root,s,arrival){
  const veil=document.createElement('div');
  veil.className='townMist sky'+phase(s.hour)+(arrival?'':' brief');
  veil.innerHTML=mistShore+'<div class="fogBank west"></div><div class="fogBank east"></div>'+
-  '<div class="mistCenter"><div class="northStar" aria-hidden="true"><i>✦</i></div>'+
+  '<div class="mistCenter"><div class="northStar" aria-hidden="true"></div>'+
   '<strong>霧汐鎮</strong><div role="status" class="mistStatus">正在展開地圖…</div>'+
   '<div class="mistActions">'+btn('地點快選','directory')+btn('回藥房','close')+'</div></div>';
  root.setAttribute('inert','');root.setAttribute('aria-busy','true');
@@ -145,7 +145,7 @@ function partMist(root,s,arrival){
   clearTimeout(late);clearTimeout(prompt);
   if(!ok){
    veil.classList.add('takingTime','failed');
-   veil.querySelector('.mistStatus').textContent='地圖暫時沒載入，仍可用快選前往各地。';
+   veil.querySelector('.mistStatus').textContent='地圖載入失敗，仍可快選';
    veil.querySelector('.mistActions').insertAdjacentHTML('afterbegin',btn('再試一次','map'));
    return;
   }
@@ -162,7 +162,7 @@ function partMist(root,s,arrival){
   // Let a slow success still replace the fog, but never trap the player.
   late=setTimeout(()=>{
    if(stopped)return;
-   veil.querySelector('.mistStatus').textContent='還在等地圖，妳可以先用地點快選。';
+   veil.querySelector('.mistStatus').textContent='載入中，可先用地點快選';
   },4800);
   Promise.all(kit.map(a=>a.loaded)).then(values=>reveal(values.every(Boolean)));
  }

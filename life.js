@@ -168,7 +168,7 @@ function streetPose(scene,k,index){
  const task=seated?'<span class="floater"></span><span class="snooze">z</span>':
   scene.solo&&k===4?'<span class="testFizz"></span>':
   scene.solo&&k===5?'<span class="breadSteam"></span>':
-  scene.solo&&k===6?'<span class="starGleam">✦</span>':'';
+  scene.solo&&k===6?'<span class="starGleam"></span>':'';
  const breath=scene.sky==='snowy'?'<span class="coldBreath"></span>':'';
  const light=k===0||scene.sky==='foggy'||scene.dusk&&k===2?'<span class="streetLight"></span>':'';
  const line=scene.lines?.[index];

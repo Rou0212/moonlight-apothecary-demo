@@ -115,7 +115,7 @@ function decorLayer(s){
   const pos=placed?item:studio;
   const classes='furnishObject prop'+i+(chosen?' focused':'')+(!placed?' preview':'');
   const attrs=' class="'+classes+'" style="left:'+pos.x+'%;top:'+pos.y+'%;--prop-scale:'+desc.w+';z-index:'+(chosen?100:pos.y)+'"';
-  const graphic=decorIcon(i)+(decorMature(s,i)?'<span class="furnishReady">✦</span>':'');
+  const graphic=decorIcon(i)+(decorMature(s,i)?'<span class="furnishReady">可採收</span>':'');
   return editing?'<button data-prop="'+i+'" data-cmd="dcPick '+i+'" aria-label="移動'+desc.name+'"'+attrs+'>'+graphic+'</button>':
    '<div'+attrs+'>'+graphic+'</div>';
  }).join('');
@@ -152,7 +152,7 @@ function decorLayer(s){
   if(r.left<b.left||r.right>b.right)rail.scrollLeft+=r.left-b.left-b.width/2+r.width/2;
  });
  return '<section class="furnishEditor" aria-label="佈置藥房">'+look+floor+
- '<div class="furnishTop"><span class="furnishFunds">✦ '+money(s.cash)+' 幣</span>'+
+ '<div class="furnishTop"><span class="furnishFunds">🪙 '+money(s.cash)+' 幣</span>'+
  btn('店景 · '+decorStyles[theme]+' ›','dcStyle')+btn('完成','dcDone','gold')+'</div>'+
  '<div class="furnishShelf"><div class="furnishInfo"><div class="grow"><strong>'+desc.name+'</strong>'+
  '<small aria-live="polite">'+(studio.feedback||note)+'</small></div>'+controls+'</div>'+

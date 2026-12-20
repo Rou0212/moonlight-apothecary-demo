@@ -14,19 +14,21 @@ const aromaNotes=[
  '小壯聞了一下，耳朵偷偷動了。','夜色沉進茶裡，杯子仍是暖的。','金色蜜糖聞起來像清晨的麵包。','細細的新根在玻璃上印出春天。','鹽晶裡藏了一小片海。','藍繩的結像船錨一樣牢靠。','鍋裡亮起一盞不滅的小燈。','紙上的星點一顆接一顆亮了起來。'
 ];
 const craftLabels=['先下鍋','研磨','火候','攪拌'];
-const brewStars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const brewStars=n=>n?'★'.repeat(n):'無星等';
 const hasAroma=(s,i)=>Number.isFinite(s.aromas?.[i]);
 const aromaCount=s=>handNotes.filter((note,i)=>note&&hasAroma(s,i)).length;
 function handRecord(s,i){
  if(!handNotes[i])return '';
  const [title,first,grind,heat,stir]=handNotes[i];
  if(!hasAroma(s,i))return '<div class="aromaNote">'+(s.bestBrew?.[i]!=null?brewStars(s.bestBrew[i])+'　':'')+'隱藏香調未發現・試試手作</div>';
- return '<div class="aromaNote"><b>✦ '+title+'</b>　'+dateOf(s.aromas[i])+'<br>'+aromaNotes[i]+
+ return '<div class="aromaNote"><b>'+title+'</b>　'+dateOf(s.aromas[i])+'<br>'+aromaNotes[i]+
   '<small>'+ingredients[first][0]+'先下鍋 ・ '+grindNames[grind]+' ・ 晴天'+flameNames[heat]+' ・ '+stirNames[stir]+'</small></div>';
 }
 function handActions(s,i){
  if(!fits(s,2)||i===8)return btn(!fits(s,2)?'時間不足':'點燈<br>2 小時','brew '+i,'green',!fits(s,2));
- return '<div class="brewPair">'+btn('手作'+(hasAroma(s,i)?' ✦':''),'craft '+i,'green')+btn('快煉 '+amount(s,i)+' 瓶','brew '+i)+'</div>';
+ const craft=btn('手作'+(hasAroma(s,i)?'':''),'craft '+i);
+ const quick=btn('快煉 '+amount(s,i)+' 瓶','brew '+i);
+ return '<div class="brewPair">'+quick+(reveal(s,10)||hasAroma(s,i)?craft:'<details><summary>更多</summary>'+craft+'</details>')+'</div>';
 }
 function beginCraft(s,i){
  if(!handNotes[i]||!fits(s,2)||s.trip||s.queue.length||s.closing||!recipeReady(s,i)||missing(s,i).length)return false;
@@ -77,7 +79,7 @@ function brewScene(s,i){
   '<g class="brewPestle"><path fill="#ecb063" d="M38 56L7 17Q4 6 16 6Q22 6 24 13L46 48Z"/><path stroke="#966140" d="M13 21L24 14M16 25L26 18"/></g>'+
   '<path fill="#c8966b" d="M9 34H69Q67 51 52 57L56 65H22L25 58Q11 50 9 34Z"/>'+
   '<rect x="6" y="29" width="66" height="9" rx="4" fill="#f9d399"/><path fill="none" stroke="#f9d399" d="M21 42Q26 50 32 50"/></g></svg>'+
-  '<span class="potWeather">'+weatherIcon[weather(s)]+' '+weather(s)+'</span>'+
+  '<span class="potWeather">'+weather(s)+'</span>'+
   '<span class="potQuality"></span><span class="brewSeal">'+tile(i,56,true)+'</span></div>';
 }
 function craftHint(s,i,mix,show){
@@ -93,12 +95,12 @@ function craftHint(s,i,mix,show){
  if(mix[1]!==grind)return mix[1]>grind?'磨得太細了，試試粗一點。':'材料還有些硬，再磨細一點。';
  if(mix[2]!==heat)return mix[2]>heat?'火太旺了，試試轉小。':'鍋裡還不夠熱，試試添把火。';
  if(mix[3]!==spin)return '泡泡散開了，反過來攪攪看。';
- if(mix[0]!==first)return '三星！換成'+ingredients[first][0]+'先下，會有不同香氣。';
- return hasAroma(s,i)?'✦ '+handNotes[i][0]+' 的香氣又冒出來了。':'✦ 有股陌生的香氣，裝瓶看看！';
+ if(mix[0]!==first)return '★★★　試試'+ingredients[first][0]+'先下';
+ return hasAroma(s,i)?''+handNotes[i][0]+' 的香氣又冒出來了。':'有股陌生的香氣，裝瓶看看！';
 }
 function craftPage(s){
  const {i}=brewDraft;
- const options=[recipes[i][4].map(k=>[k,ingredients[k][3]+' '+ingredients[k][0]]),grindNames.map((name,n)=>[n,name]),flameNames.map((name,n)=>[n,name]),stirNames.map((name,n)=>[n,(n?'↻ ':'↺ ')+name])];
+ const options=[recipes[i][4].map(k=>[k,ingredients[k][0]]),grindNames.map((name,n)=>[n,name]),flameNames.map((name,n)=>[n,name]),stirNames.map((name,n)=>[n,name])];
  return '<div class="craftBench">'+brewScene(s,i)+
   '<div class="brewFeedback">'+btn('提示','handHint','craftHintBtn')+'<span class="brewHint" role="status"></span></div>'+
   options.map((values,step)=>'<div class="brewKnobs" role="group" aria-label="'+craftLabels[step]+'"><b>'+craftLabels[step]+'</b>'+
@@ -115,7 +117,7 @@ function updateCraft(s,step=-1){
  hearth.classList.toggle('hasBrew',mix[0]!=null);
  const drop=bench.querySelector('.addToPot');
  if(step===0||step===1){
-  drop.textContent=step===0?ingredients[mix[0]][3]:['❧','⁖','⁙'][mix[1]];
+  drop.textContent=step===0?ingredients[mix[0]][0]:grindNames[mix[1]];
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    if(step===1)bench.querySelector('.brewPestle').animate([
     {transform:'translate(-2px,-5px)'},{transform:'translate(5px,6px)'},{transform:'translate(-2px,-5px)'}
@@ -132,7 +134,7 @@ function updateCraft(s,step=-1){
  });
  const knock=milaChime(s,i)&&mix[2]===handTargets(s,i)[2];
  if(knock&&step===2){ping(86,.24,.08);ping(93,.23,.055,.13)}
- bench.querySelector('.brewHint').textContent=(knock?'♪ 米菈輕敲鍋沿。':brewDraft.inherited&&mix[0]===handNotes[i][1]?'書籤記得第一味。':'')+craftHint(s,i,mix,guide);
+ bench.querySelector('.brewHint').textContent=(knock?'米菈輕敲鍋沿。':brewDraft.inherited&&mix[0]===handNotes[i][1]?'首味已選。':'')+craftHint(s,i,mix,guide);
  const prompt=bench.querySelector('.craftHintBtn');
  prompt.textContent=guide?'收起':'提示';prompt.setAttribute('aria-pressed',String(guide));
  const stars=bench.querySelector('.potQuality');
@@ -148,11 +150,11 @@ function updateCraft(s,step=-1){
 function handReceipt(s){
  const {i,result:r}=brewDraft;
  const label=r.ok?(r.special?handNotes[i][0]:['家常','溫潤','澄澈','上品'][r.grade]+recipes[i][0]):'拾起餘燼炭';
- return '<div class="handReceipt"><div class="brewFlask">'+(r.ok?bottleArt(i,true):'<span>♨</span>')+'</div>'+
+ return '<div class="handReceipt"><div class="brewFlask">'+(r.ok?bottleArt(i,true):'<span>煉製失敗</span>')+'</div>'+
   '<strong>'+label+'</strong><div class="brewMarks">'+(r.ok?brewStars(r.grade):'餘燼炭 +1')+'</div>'+
   (r.special&&r.ok?'<p>'+aromaNotes[i]+'</p>':'')+
-  (r.found?'<p class="brewGift">✦ 首次記入圖鑑，星露 +1</p>':'')+
-  '<small>'+(r.rescue?'潮眠藻救回一鍋・':'')+(r.ok?recipes[i][0]+' × '+r.count+' 入庫':'下次有風險的手作，成功率 +5%')+'　經驗 +'+r.xp+'</small>'+
+  (r.found?'<p class="brewGift">首次記入圖鑑，星露 +1</p>':'')+
+  '<small>'+(r.rescue?'潮眠藻救回 1 鍋<br>':'')+(r.ok?recipes[i][0]+' × '+r.count+' 入庫':'下次有風險的手作 ＋5%')+'　✨＋'+r.xp+'</small>'+
   '<div class="albumNav">'+btn('回藥房','close')+btn('再煉一鍋','lab','green')+'</div></div>';
 }
 // A half-turn over the cauldron is enough, even with a small phone screen.

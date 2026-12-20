@@ -22,7 +22,6 @@
 .panel .entryCard .full{padding:8px 6px;margin:6px 0 0;letter-spacing:0}
 .careerRow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px dashed #c8a473;gap:8px}
 .careerRow>button{min-height:42px;letter-spacing:0;font-size:14px}
-.careerRow .active{color:#fff6d9;background:#275e54;opacity:1}
 .answers .skillAsk{background:#22575b;color:#fff5c5;border-color:#c5b87c}
 .growthEnd div+div{margin-top:10px}.growthEnd>small{color:#c9eade}
 .panel .journal .duoLine{padding:0 6px}
