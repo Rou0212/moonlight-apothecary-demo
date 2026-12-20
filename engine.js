@@ -67,6 +67,14 @@ function fresh(){
 const daily=(from=50)=>({earned:0,spent:0,sold:0,orders:0,from,sales:recipes.map(()=>0)});
 function restore(s){
  if(!s)return null;
+ // Retired side maps always resume in the corresponding main location.
+ s.price=s.price===0?0:1;
+ if(s.trip){
+  for(const key of ['nearView','cave','puzzle'])delete s.trip[key];
+  if(s.trip.place===9)s.trip.place=7;
+ }
+ if(s.mist?.open){s.forestGift=true;s.dewDay??=s.mist.blessed}
+ delete s.mist;
  if(!s.today){
   Object.assign(s,{reputation:50,regulars:0,dew:0,topics:Array(7).fill(0),memory:[],seen:[],today:{...daily(),partial:s.turn%3!==0},lastDay:null});
   // Settle legacy sale inventory once, preserving the story flag.
@@ -148,7 +156,6 @@ function migrateClock(s){
 }
 function advance(s,h,random=Math.random){
  s.hour+=h;
- if(s.trip?.cave&&!ebb(s))delete s.trip.cave;
  if(s.rush&&stamp(s)>=s.rush.due)resolveRush(s,false,true);
  // Interrupt neither a conversation nor the walk home.
  if(s.trip)return;
@@ -188,7 +195,7 @@ function handGrade(s,i,mix){
  if(!handNotes[i]||!Array.isArray(mix)||mix.length!==4)return;
  const target=handTargets(s,i);
  const grade=target.slice(1).filter((t,n)=>t===mix[n+1]).length;
- const natural=Math.min(100,rate(s,i)+grade*2);
+ const natural=Math.min(100,rate(s,i)+grade*2+(aromaCount(s)>=4?4:0));
  const coal=natural<100&&s.ember>0;
  const chance=Math.min(100,natural+(coal?5:0));
  return {grade,chance,coal,bonus:Math.max(0,grade-1),special:grade===3&&mix[0]===target[0]};
@@ -220,7 +227,7 @@ function buyMaterial(s,k){
 }
 const order=s=>chapters[month(s)-1][3];
 const reward=s=>recipes[order(s)][3]*2;
-const prices=[0.85,1,1.25];
+const prices=[0.85,1];
 const retail=(i,scale=1)=>Math.round(recipes[i][3]*1.1*scale);
 const glutFactor=(s,i)=>Math.max(.5,1-.04*(s.glut[i]||0));
 const priceOf=(s,i)=>retail(i,prices[s.price]*(i===s.trend?1.2:1)*glutFactor(s,i));
@@ -232,9 +239,9 @@ const heldForRush=(s,k)=>s.rush?.accepted&&s.rush.k===k?Math.min(s.stock[k],s.ru
 const reserved=(s,k)=>Math.min(s.stock[k],heldForRush(s,k)+Number(!s.filled&&order(s)===k));
 const sellable=(s,k)=>k===8||!s.shelf[k]?0:s.stock[k]-reserved(s,k);
 const stockCount=s=>s.stock.reduce((sum,_,k)=>sum+sellable(s,k),0);
-const reputationChange=[2,.2,-3];
-const odds=(s,h=s.hour)=>Math.min(100,[94,80,61][s.price]+s.charm*2+Math.round((s.reputation-50)*.5)+(phase(h)===1?6:0));
-const loyalCount=s=>s.price===2?0:s.regulars;
+const reputationChange=[2,.2];
+const odds=(s,h=s.hour)=>Math.min(100,[94,80][s.price]+(s.orders+s.completed>=4?4:0)+s.charm*2+Math.round((s.reputation-50)*.5)+(phase(h)===1?6:0));
+const loyalCount=s=>s.regulars;
 const weight=h=>h<11||h>=19 ? .5:h<13||h>=17?1:1.6;
 const visitors=(s,h=s.hour)=>(.14+s.reputation*.0066)*weight(h);
 const walkIns=(s,random=Math.random)=>Math.floor(visitors(s)+random());
@@ -350,7 +357,7 @@ function remember(s,k,t){
  s.memory[k]=t;
  const today=s.turn;
  let points=0;
- if(s.talked[k]!==today){s.talked[k]=today;points+=3}
+ if(s.talked[k]!==today){s.talked[k]=today;points+=growthTracks[3].score(s)>=4?4:3}
  if(likedTopic(k,t)&&s.liked[k]!==today){s.liked[k]=today;points+=3}
  const gain=befriend(s,k,points);
  advance(s,.25);return gain;
@@ -405,7 +412,6 @@ const replies=[
 function catReport(d){
  if(d.friendship)return d.friendship;
  if(d.failed)return '鍋底又焦了。味道倒是很熟悉。';
- if(d.premium)return '客人的表情很微妙。我建議別太貪心。';
  if(d.day===7&&!d.filled)return '這個月的訂單沒交。下次把便條貼在魚乾罐上。';
  if(!d.opened)return '今天沒開店。我睡得很好。';
  if(d.earned>d.spent)return '還行。今天的魚乾不用扣了。';
@@ -434,6 +440,7 @@ function pay(s,n){
  s.cash-=sum;
  s.paid+=sum;
 }
+const extraDew=s=>(s.forestGift||growthTracks[2].score(s)>=4)&&s.dewDay!==s.turn;
 function action(s,kind,i,random=Math.random,values){
  if(s.turn>=yearDays||s.queue.length||s.closing)return;
  if(Boolean(s.trip)!==(kind==='visit'||kind==='gather'))return;
@@ -510,7 +517,6 @@ function action(s,kind,i,random=Math.random,values){
   if(values)Object.assign(values,{sold,guests,total,bonus});
   s.today.sold+=sold;s.today.opened=true;
   s.today.guests=(s.today.guests||0)+guests;
-  if(sold&&s.price===2)s.today.premium=true;
   s.regulars=Number(s.price===0&&sold>0);
   s.cash+=total;s.earned+=total;s.today.earned+=total;
   message='營業 '+i+' 小時・來客 '+guests+' 位・售出 '+sold+' 瓶・收入 '+total+' 幣';
@@ -518,12 +524,12 @@ function action(s,kind,i,random=Math.random,values){
   xp=i;
  }else if(kind==='gather'){
   const p=s.trip.place;
-  if(s.trip.invite||!fieldYields(s,p).length||s.trip.cave&&!ebb(s))return;
+  if(s.trip.invite||!fieldYields(s,p).length)return;
   const rare=collectWilds(s,p);
   for(const k of fieldYields(s,p))s.bag[k]+=fieldQty(s,p,k);
-  const blessed=s.mist?.open&&s.mist.blessed!==s.turn;
+  const blessed=extraDew(s);
   if(!s.trip.gathers)s.dew++;
-  if(blessed){s.dew++;s.mist.blessed=s.turn}
+  if(blessed){s.dew++;s.dewDay=s.turn}
   s.trip.gathers++;xp=3;
   message='採集 '+s.trip.gathers+' 次・'+fieldNames(s,p)+(s.trip.gathers===1?'・星露 +'+(blessed?2:1):blessed?'・星露 +1':'');
   if(rare.length){

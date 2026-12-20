@@ -151,7 +151,7 @@ const scenicViews={
  observatory:['阿塔卡瑪','智利・阿塔卡瑪沙漠','從圓頂的縫隙望出去，銀河像落在遠方的山脊上。'],
  violet:['佛羅倫斯','義大利・佛羅倫斯聖母新殿藥房','拱頂畫著花葉，木櫃上一排瓷罐，只有一罐裝著糖。'],
  shore:['宮島','日本・宮島嚴島神社','水漫過沙洲，鳥居下只剩一條搖晃的光。'],
- lowtide:['宮島','日本・宮島潮間帶','踏著露出的沙洲，穿過鳥居就能找到潮汐洞窟。'],
+ lowtide:['宮島','日本・宮島潮間帶','潮水退去，鳥居下露出亮晶晶的鹽花。'],
  cavern:['斯塔法島','蘇格蘭・斯塔法島芬格爾洞','海水退去，石柱下露出一格格六角形的石階。每走一步，都聽得見海浪的回音。'],
  island:['法羅群島','法羅群島・加薩達魯爾村','屋頂長滿青草，瀑布從崖邊一路落進海裡。']
 };
@@ -171,10 +171,10 @@ function venue(s){
  }).join('');
  if(p===5)body=forecast(s)+(s.today.observed?stamp:btn('轉動星盤　✨ 星砂 × 1　🕐 1h','observe','full green',late));
  if(p===6){
-  const [q,answers]=quiz[s.turn%quiz.length];
-  body=s.today.quiz?stamp:'<div class="outingNote"><b>今日考題　🕐 1h</b><span>答對 💧 星露 +1・不耗材料</span></div><h3>'+q+'</h3>'+answers.map((a,j)=>btn(a,'quiz '+j,'full',late)).join('');
+  const [name,tip]=lessons[s.turn%lessons.length];
+  body=s.today.quiz?stamp:'<div class="outingNote"><b>'+name+'　・　米菈的示範</b><span>'+tip+'</span></div>'+btn('一起試藥　1h・星露 +1','practice','green full',late);
  }
- if(p===7)body='<div class="outingNote"><b>🌊 '+tideLine(s)+'</b><span>⛩ 穿過鳥居 → 洞窟採 💎 潮汐晶</span><small>只限退潮，漲潮會自動回岸。</small></div>';
+ if(p===7)body='<div class="outingNote"><b>🌊 '+tideLine(s)+'</b><span>退潮時採集可得潮汐晶</span><small>每天首次採到就會收入採集簿。</small></div>';
  if(p===8)body='<div class="outingNote"><b>🪻 晚香花　🍄 夜露菇　✨ 星砂</b><span>起霧時另有白霧果。</span></div>';
  return (late?'<p>已預留回程，剩餘不足 1h。</p>':'')+body+([5,7,8].includes(p)?voyageCard(s):'')+btn('回到'+places[p],'close','full');
 }
@@ -196,22 +196,22 @@ function townPage(s){
  return '<div class="town phase'+phase(s.hour)+'"><div class="atlasPage"><div class="line townHead"><h2>霧汐鎮</h2><span>'+dateLine(s)+'</span>'+btn('回街上','map','mapHome')+'</div><div class="atlasBody"><div><div class="district">'+pins+'</div><div class="skyTab">'+btn(skyLabel(s)+'　'+tideLine(s)+'　›','fields','full green')+'</div></div><div class="destList"><p>'+btn('四季採集簿','fields','meetLink')+btn('✦ 支線赴約','paths','meetLink')+'</p><div class="ways">'+rows+'</div></div></div></div></div>';
 }
 function atmosphere(s,i){
- if(i>=3&&i<=6||s.trip?.cave)return '';
+ if(i>=3&&i<=6)return '';
  const type=weather(s),symbol=type==='雪'?'❄':type==='雨'?'':type==='霧'?'':({春:'❀',夏:'✧',秋:'🍂',冬:'✧'})[seasonOf(s)];
  return '<div class="weather w'+type+'" aria-hidden="true">'+Array.from({length:type==='雨'?50:type==='霧'?0:14},(_,k)=>'<i style="left:'+((k*37)%103)+'%;--rest:'+((k*71)%96)+'%;animation-delay:-'+(k*.91%6)+'s">'+symbol+'</i>').join('')+'</div>';
 }
 function fieldBar(s,i,status,guest,star){
  const room=fits(s,1),rare=room&&fieldSpecials(s,i);
- const info=fieldNames(s,i),cave=s.trip.cave;
- const task=venueTitles[i]&&!cave?btn(venueTitles[i],'venue','venueBtn'):'';
- const tideBtn=i!==7?'':ebb(s)?btn(cave?'回沙灘':'穿過鳥居','cave','venueBtn'):s.hour<tide(s)?btn('等退潮<br>'+(tide(s)-s.hour)+'h','waitTide','venueBtn'):'';
+ const info=fieldNames(s,i);
+ const task=venueTitles[i]?btn(venueTitles[i],'venue','venueBtn'):'';
+ const tideBtn=i!==7?'':s.hour<tide(s)?btn('等退潮<br>'+(tide(s)-s.hour)+'h','waitTide','venueBtn'):'';
  if(i===3)return '<div class="tripbar badge"><div class="grow"><b>洛恩在藥房門口</b></div>'+btn('回藥房','return','gold')+'</div>';
  const lead=rare?'✦ '+rare:star.length?'✦ '+star.map(k=>people[k].name).join('、')+' 有新故事':info||venueHints[i]||storyPlace(i);
- const detail=i===7?'🌊 '+tideLine(s):info?(s.trip.gathers?'已採 '+s.trip.gathers+' 次':'首採 💧 星露 +'+(s.mist?.open&&s.mist.blessed!==s.turn?2:1)+''):'🕐 1h';
+ const detail=i===7?'🌊 '+tideLine(s):info?(s.trip.gathers?'已採 '+s.trip.gathers+' 次':'首採 💧 星露 +'+(extraDew(s)?2:1)+''):'🕐 1h';
  const gathered=s.trip.receipt;
  const feedback=gathered&&!gathered.startsWith('✦')?'<div class="tripLoot badge" role="status">'+chipify(gathered)+'</div>':'';
- return feedback+'<div class="tripbar badge"><div class="grow"><b>'+(status||(i===7&&!cave?(ebb(s)?'退潮・':'漲潮・'):'')+lead)+'</b><small>'+((rare||status)&&info?info+'<br>':'')+detail+'　剩 '+freeHours(s)+'h</small>'+guest+'</div><div class="fieldActions">'+task+tideBtn+
-  (canRoam(s)?btn('自由走動','trail','trailEntry'):'')+(info?btn('採集<br>1h','gather','',!room):'')+(s.trip.fromStreet?btn('回街上<br>'+travel[i]+'h','streetBack'):'')+btn('回藥房<br>'+travel[i]+'h','return','gold')+'</div></div>';
+ return feedback+'<div class="tripbar badge"><div class="grow"><b>'+(status||(i===7?(ebb(s)?'退潮・':'漲潮・'):'')+lead)+'</b><small>'+((rare||status)&&info?info+'<br>':'')+detail+'　剩 '+freeHours(s)+'h</small>'+guest+'</div><div class="fieldActions">'+task+tideBtn+
+  (info?btn('採集<br>1h','gather','',!room):'')+(s.trip.fromStreet?btn('回街上<br>'+travel[i]+'h','streetBack'):'')+btn('回藥房<br>'+travel[i]+'h','return','gold')+'</div></div>';
 }
 const sprite=k=>`<span aria-hidden="true" class="sprite" style="background-position:${k%4*100/3}% ${k<4?0:100}%"></span>`;
 function personButton(s,k,idx,scene){
@@ -244,7 +244,7 @@ function conversationActions(s,k,topic){
  const quit=btn('再見','bye','bye');
  if(!present(s,s.trip.place).includes(k))return quit;
  if(chat.gift||topic||chat.lesson)return btn('繼續聊','ask -1')+quit;
- const topics=[...(k===fisher&&s.catchDay!==s.turn?[0]:[]),...dailyTopics(s,k)].map(j=>{
+ const topics=skillButton(s,k)+[...(k===fisher&&s.catchDay!==s.turn?[0]:[]),...dailyTopics(s,k)].map(j=>{
   return btn(people[k].topics[j][0]+' · 15 分','ask '+j,'',!talkReady(s,k,j));
  }).join('')+(chatsToday(s,k)>=2?'<small>今天聊過兩個話題了，明天再來吧。</small>':'')+lessonOffer(s,k);
  if(s.affinity[k]>=100||s.gifted[k]===month(s))return topics+btn(s.affinity[k]>=100?'好感已滿':'本月已送禮','give','give',true)+quit;
@@ -262,13 +262,9 @@ function speak(s){
  const line=story?story[2]:chat.lesson?'這是我一直很喜歡的配方。把它記在妳的藥簿裡吧，我也準備了一份材料給妳。':chat.gift?(chat.item===favorite[k][0]?giftThanks[k]:extraThanks[k]):chat.catchResult?catchLines[chat.catchResult]:topic?topic[1]:streetGreeting(s,k);
  const received=!story&&['first','gift'].includes(chat.catchResult);
  const main=actors.indexOf(k),chapter=s.trip.decision!==undefined?s.trip.decision+1:s.bonds[main];
- const title=story?'✦ '+story[1]+(chapter?' '+chapter+'/3':''):chat.lesson?'學會'+recipes[chat.lesson][0]:chat.gift?'送出'+recipes[chat.item][0]:topic?topic[0]:who.role;
+ const title=story?'✦ '+story[1]+(s.trip.scripted&&chapter?' '+chapter+'/3':''):chat.lesson?'學會'+recipes[chat.lesson][0]:chat.gift?'送出'+recipes[chat.item][0]:topic?topic[0]:who.role;
  const face=story?story[0]:faces[k];
  const [mood,words]=readMood(line),pic=story?pictureFor(story):'';
- if(story&&atBoat(s)){
-  if(s.trip.puzzle)return paperPuzzle(s);
-  return taleCard(s,words,pic,btn('我來拼','boat','foldBoat')+btn('讓菲菲拼','next'));
- }
  if(story&&(face===narrator||pic))return taleCard(s,words,pic,s.queue.length>1?'':conversationActions(s,k,topic));
  const head=face>=narrator?faceIcon(face):expressiveFace(face,mood);
  const reward=story?story[3]:[chat.gained?'好感 +'+chat.gained:'',received?'潮眠藻 × 1':'',chat.material!=null?ingredients[chat.material][0]+' × 1':'',chat.lesson?'配方解鎖・'+recipes[chat.lesson][0]:''].filter(Boolean).join('・');
@@ -289,9 +285,9 @@ function outing(s){
  const stand=i===0&&!active?btn(s.hour<17?'材料攤':'已收攤','market','stallBtn',s.hour>=17):'';
  const locals=present(s,i).filter(k=>people[k]),scene=streetScene(s,locals);
  const crowd=locals.map((k,idx)=>personButton(s,k,idx,scene)).join('');
- return `<section class="outing ${s.trip.cave?'cavern':i===7&&ebb(s)?'shore lowtide':landscapes[i]} season-${seasonOf(s)} light${phase(s.hour)} ${active?'talking':''}">
+ return `<section class="outing ${i===7&&ebb(s)?'shore lowtide':landscapes[i]} season-${seasonOf(s)} light${phase(s.hour)} ${active?'talking':''}">
  <div class="view panorama"></div><div class="sky"></div><div class="specks" aria-hidden="true"></div>${atmosphere(s,i)}
- <div class="arrival"><div class="badge"><h2>${s.trip.cave?'潮汐洞窟':storyPlace(i)}</h2><small>${dateLine(s)}・${skyLabel(s)}</small></div>${stand}${sound()}</div>
+ <div class="arrival"><div class="badge"><h2>${storyPlace(i)}</h2><small>${dateLine(s)}・${skyLabel(s)}</small></div>${stand}${sound()}</div>
  <div class="crowd street ${scene.kind}" ${active?'inert':''}>${crowd}</div>
  ${active?speak(s):fieldBar(s,i,status,guest,star)}
  </section>`;

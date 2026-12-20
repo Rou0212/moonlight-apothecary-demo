@@ -1,0 +1,39 @@
+.panel .minor{font-size:14px;line-height:1.6;color:#674c3f;margin:4px 0 13px}
+.panel .duoOpen,.panel .aimLink,.final .aimLink{background:#284d50;color:#fff5cd;border:1px solid #cb9b58;margin:0 0 10px;min-height:46px}
+.panel .duoOpen{background:#704152}
+.panel .aimLink small,.final .aimLink small,.panel .duoChoice small,.panel button[data-cmd=doorTimeHelp] small{display:block;color:#fff1c4;letter-spacing:.02em;font-size:13px;margin-top:3px}
+.panel button[data-cmd=doorTimeHelp]{margin-top:12px}
+.panel .pairCard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;letter-spacing:normal;padding:12px;margin:9px 0;background:#faedcf;border:1px solid #d7b97e}
+.panel .pairCard.ready{background:#f1f4df;border-color:#77967c}
+.panel .pairCard:disabled{background:#f1e8d6;color:#6b5d50;opacity:1;box-shadow:none}
+.pairCard .duoFaces{flex:none;display:flex;align-items:center}
+.pairCard .record,.duoLine>.record{width:47px;height:47px;flex:none;border:2px solid #f4d394;box-shadow:0 1px 2px #543a4126}
+.duoFaces .record+.record{margin-left:-11px;margin-top:10px}
+.pairCard b,.decision b,.entryCard b,.careerRow b{display:block;color:#294c50;font:700 18px/1.6 'Songti TC','PMingLiU',serif}
+.pairCard small,.careerRow small,.entryCard small,.fairScore small{display:block;color:#69543e;font-weight:400;font-size:13px;line-height:1.6}
+.pairCard.ready small:last-child,.growthTrack .unlocked{color:#1e6a52;font-weight:700}
+.duoLine{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.65;margin:12px 0}
+.duoLine b{font-size:14px;color:#894929}
+.duoLine>div{background:#fffaf0;border-radius:0 12px 12px 12px;flex:1;padding:9px 12px}
+.panel .duoChoice{color:#fffbea;background:#325d58;letter-spacing:0;line-height:1.5}
+.panel .duoChoice:nth-of-type(2){background:#584466}
+.panel blockquote,.decision,.entryCard,.fairScore{background:#f8e9ce;border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.65}
+.decision p{margin:5px 0}.decision small{display:block}
+.panel .entryCard .full{padding:8px 6px;margin:6px 0 0;letter-spacing:0}
+.careerRow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px dashed #c8a473;gap:8px}
+.careerRow>button{min-height:42px;letter-spacing:0;font-size:14px}
+.careerRow .active{color:#fff6d9;background:#275e54;opacity:1}
+.answers .skillAsk{background:#22575b;color:#fff5c5;border-color:#c5b87c}
+.growthEnd div+div{margin-top:10px}.growthEnd>small{color:#c9eade}
+.panel .journal .duoLine{padding:0 6px}
+.final .aimLink{margin-top:5px}
+@media(max-width:420px){
+ .panel .pairCard{gap:10px;padding:10px}
+ .pairCard .record{width:39px;height:39px}
+ .duoLine{gap:8px}
+ .duoLine>.record{width:40px;height:40px}
+ .panel .duoChoice,.panel .entryCard button{font-size:15px}
+ .growthTrack small{font-size:12px}
+ .careerRow b,.entryCard b,.pairCard b{font-size:17px}
+}
+.growthTrack>.tile,.growthHead>.tile{height:var(--sz)}

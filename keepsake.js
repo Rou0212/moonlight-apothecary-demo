@@ -133,6 +133,7 @@ function leaveLetter(s,i){
  (s.letterDay??={})[i]=s.turn;
 }
 function morningMail(s){
+ pairMorning(s);festivalAfter(s);
  for(const i of actors.keys()){
   if(s.letterDay?.[i]!==s.turn-1)continue;
   const k=actors[i];
@@ -176,7 +177,8 @@ const excerpts=[
  [5,'七月三日','焦黑的那一頁','想陪米菈試到第五鍋，今天該幾點收店？'],
  [0,'四月三日','紅線的另一頭','港口起風了。小壯的圍巾牽著一卷紙。'],
  [3,'七月二日','夏夜燈會','最後一盞燈，妳想留給誰？'],
- [1,'十二月七日','拆開最後一封信','打烊前的最後一小時。看看澄露成了哪一種魔女。']
+ [1,'十二月七日','拆開最後一封信','最後一小時，選擇想走的職業和一起拆信的夥伴。'],
+ [0,'九月四日','兩個人的來訪','五組朋友都熟識妳了。聽聽小壯和米菈在研究什麼。']
 ];
 function sampleShelf(){
  return '<p class="sampleIntro">從故事中途開始。沿用當下的行程與材料，可以自在重選，不會取代旅程存檔。</p>'+
@@ -185,18 +187,21 @@ function sampleShelf(){
 function playSample(i){
  if(!excerpts[i])return;
  const s=fresh(),r=excerpts[i][0];
- Object.assign(s,{turn:[44,23,43,83][i],hour:[13,13,14,20][i],excerpt:i+1,
-  xp:[760,395,805,1405][i],cash:i===3?4320:1820,paid:i===3?41000:4500,
-  orders:[6,3,6,11][i],skill:2,charm:2,filled:true,bag:ingredients.map(()=>6),
-  anlin:{arrived:'2/12',seen:[0]},offerDay:[44,23,43,83][i],aromas:[18,50],firstBrew:[18,50]});
+ Object.assign(s,{turn:[44,23,43,83,59][i],hour:[13,13,14,20,13][i],excerpt:i+1,
+  xp:[760,395,805,1405,1120][i],cash:i===3?4320:1820,paid:i===3?41000:4500,
+  orders:[6,3,6,11,8][i],skill:2,charm:2,filled:true,bag:ingredients.map(()=>6),
+  anlin:{arrived:'2/12',seen:[0]},offerDay:[44,23,43,83,59][i],aromas:[18,50],firstBrew:[18,50]});
  s.earned=s.cash+s.paid-260;
  s.stock[0]=6;s.stock[1]=6;s.made[0]=4;s.made[1]=6;
  if(i<2){
   s.bonds[r]=1;s.affinity[actors[r]]=30;pinMeeting(s,r);panel='plan';
  }else if(i===2){
-  s.bonds[0]=1;s.bonds[3]=1;panel='review';
+  s.bonds[0]=1;s.bonds[3]=1;s.stock[5]=1;s.made[5]=1;panel='review';
+ }else if(i===4){
+  s.bonds.fill(1);s.affinity.fill(32);s.specimens={0:{qty:1,first:15},4:{qty:1,first:20}};panel='pairs';
  }else{
-  s.bonds[0]=3;s.bonds[1]=3;s.bonds[5]=3;
+  s.bonds[0]=3;s.bonds[1]=3;s.bonds[5]=3;s.skill=4;s.reputation=90;s.aromas=[18,50,76,89,106];
+  s.made[2]=4;s.made[3]=6;s.made[4]=7;s.affinity[5]=40;
   s.paths={0:[0,1,1],1:[1,0,0],5:[0,1,0]};
   s.taught[4]=true;s.inkMark=0;s.affinity[0]=60;s.affinity[3]=64;s.affinity[4]=59;panel='rest';
  }
@@ -205,6 +210,7 @@ function playSample(i){
 function tryAgain(s){
  return s?.excerpt?'<div class="sampleLinks">'+btn('重玩選段','sample '+(s.excerpt-1))+btn('換一段','samples')+btn('回標題','title')+'</div>':'';
 }
+let duetPage=-1;
 function diaryCommand(s,key,arg,prev){
  const i=Number(arg);
  switch(key){
@@ -218,7 +224,24 @@ function diaryCommand(s,key,arg,prev){
    if(s.plan)s.plan.suggest=s.hour+i%10;
    panel='shop';break;
   case 'ink':if(prev==='letters')signBottle(s,i);panel='letters';break;
-  case 'fairSubmit':if(prev==='review')fairSubmit(s,i);panel=prev;break;
+  case 'fairBottle':case 'fairSubmit':if(prev==='review')fairSubmit(s,i,key==='fairBottle');panel=prev;break;
+  case 'insight':insight(s,i);break;
+  case 'pair':
+   if(prev==='pairs'&&duets[i]&&(pairReady(s,i)||s.pairs?.[i])){duetPage=i;panel='pair'}
+   break;
+  case 'join':
+   if(prev==='pair'&&duetPage===Math.floor(i/10))finishPair(s,duetPage,i%10);
+   if(!s.closing)panel=prev;
+   break;
+  case 'aim':
+   if(prev==='careers'&&s.ending==null&&careerOptions(s).includes(i)){s.aim=i;panel=s.turn===yearDays?'':'growth'}
+   break;
+  case 'post':
+   if(prev==='secret'&&secretReady(s)&&s.secret==null&&secretEnd[i]){
+    s.secret=i;panel='secret';
+    s.history.push([9,secretStory[0],secretEnd[i][0]+'。'+secretEnd[i][1]]);
+   }
+   break;
   case 'inherit':if(bookmark&&!s&&prev==='confirm'){game=beginYear(true);message=''}break;
   default:return false;
  }

@@ -122,7 +122,7 @@ function choiceGreeting(s,k){
  return '';
 }
 function streetGreeting(s,k){
- const line=choiceGreeting(s,k);
+ const line=closeFriend(s,k)||choiceGreeting(s,k);
  if(line)return line;
  const i=actors.indexOf(k);
  const prior=(s.bonds[i]===3&&echo(s,i))||callbacks[k][s.memory[k]];

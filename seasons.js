@@ -146,13 +146,13 @@ const wilds=[
  ['透明蘑菇','🍄',2,'雨天',s=>weather(s)==='雨','雨聲透過菇傘，聽起來像小壯打呼。'],
  ['月光花','🌕',1,'每月 4 日 17:00 起',s=>day(s)===4&&s.hour>=17,'滿月升起時，花瓣會向著塔燈慢慢轉。'],
  ['白霧果','🫐',8,'霧天',s=>weather(s)==='霧','咬開時，有一小團霧從齒縫逃走。'],
- ['潮汐晶','💎',7,'退潮時穿過鳥居進洞窟',s=>s.trip?.cave&&ebb(s),'石縫裡還留著上一波海水的形狀。'],
+ ['潮汐晶','💎',7,'退潮時到海岸採集',s=>ebb(s),'石縫裡還留著上一波海水的形狀。'],
  ['風鈴芽','🌱',2,'春季・上午',s=>seasonOf(s)==='春'&&s.hour<13,'一對嫩葉互相碰著，叮的一聲，春天就到了。'],
  ['杏花鹽','🌸',0,'春季・晴天',s=>seasonOf(s)==='春'&&weather(s)==='晴','海風吹來的花瓣，在鹽田裡凝成了粉色。'],
- ['霞光珊瑚','🪸',7,'夏季・退潮的沙灘',s=>seasonOf(s)==='夏'&&ebb(s)&&!s.trip?.cave,'一截被浪沖上岸的珊瑚，藏著半片落日。'],
+ ['霞光珊瑚','🪸',7,'夏季・退潮的沙灘',s=>seasonOf(s)==='夏'&&ebb(s),'一截被浪沖上岸的珊瑚，藏著半片落日。'],
  ['日輪草','🌻',8,'夏季・晴天',s=>seasonOf(s)==='夏'&&weather(s)==='晴','船員用它來認方向。花心總朝著太陽。'],
  ['楓糖露','🍁',2,'秋季・下午 13:00–17:00',s=>seasonOf(s)==='秋'&&phase(s.hour)===1,'落在舌頭上，會想起烤麵包的香氣。'],
- ['琥珀螺','🐚',7,'秋季・17:00 起的沙灘',s=>seasonOf(s)==='秋'&&s.hour>=17&&!s.trip?.cave,'貼近耳邊，有人小聲念著一封長信。'],
+ ['琥珀螺','🐚',7,'秋季・17:00 起的沙灘',s=>seasonOf(s)==='秋'&&s.hour>=17,'貼近耳邊，有人小聲念著一封長信。'],
  ['霜晶枝','❄',1,'冬季・雪天',s=>weather(s)==='雪','燈室的第一縷光照過它，雪地就有了彩虹。'],
  ['雪絨梨','🍐',0,'冬季・上午',s=>seasonOf(s)==='冬'&&s.hour<13,'梨皮上細細的白絨毛，是冬天借給它的圍巾。']
 ];
@@ -170,11 +170,11 @@ function infuse(s,j){
  if(s.trip||s.closing||s.queue.length||s.turn>=yearDays||s.infusion||!wilds[j]||!s.specimens?.[j]?.qty)return false;
  s.specimens[j].qty--;s.infusion=wilds[j][0];return true;
 }
-const fieldYields=(s,p)=>p===7?(s.trip?.cave?[7]:ebb(s)?[2,5]:[2]):p===8?[3,6,7]:findsAt(p);
+const fieldYields=(s,p)=>p===7?(ebb(s)?[2,5,7]:[2]):p===8?[3,6,7]:findsAt(p);
 const fieldQty=(s,p,k)=>p>=7?1:harvest(s,k);
 const fieldNames=(s,p)=>fieldYields(s,p).map(k=>ingredients[k][0]+' × '+fieldQty(s,p,k)).join('、');
-const venueTitles={4:'街坊委託',5:'月光實驗',6:'調藥挑戰',7:'石碑航線',8:'小滿號'};
-const venueHints={4:'送一瓶藥換材料',5:'觀測月相、辨讀舊信',6:'辨認客人的配方',7:'沙灘與潮汐洞窟',8:'搭船尋訪遺跡'};
+const venueTitles={4:'街坊委託',5:'月光實驗',6:'藥舖試作',7:'石碑航線',8:'小滿號'};
+const venueHints={4:'送一瓶藥換材料',5:'觀測月相、辨讀舊信',6:'跟米菈試藥',7:'退潮採集潮汐晶',8:'搭船尋訪遺跡'};
 const errands=[
  ['碼頭的床單曬了兩天還沒乾，能幫幫洗衣婆婆嗎？',0,4],
  ['替在烤爐邊忙了一早的學徒，送一口涼風。',1,5],
@@ -182,11 +182,11 @@ const errands=[
  ['奶奶離海很遠，想再聽一回潮聲。',3,6]
 ];
 const posted=s=>[s.turn%4,(s.turn+1)%4];
-const quiz=[
- ['孩子怕雷，想好好睡一覺。用哪一組？',['蜜橙、薄荷','晚香花、琥珀蜜','薄荷、鹽晶'],1,'安夢香','睡意藏在晚香花裡，琥珀蜜把香味留到天亮。'],
- ['燈塔的石階被霧吞掉了。該取哪一瓶？',['霧行水','潮音蜜','涼風飲'],0,'霧行水','月光貝照路，鹽晶讓每一級石階都亮了起來。'],
- ['信上的字被浪打濕了。拾光墨還差薄荷、月光貝以外的哪一味？',['琥珀蜜','蜜橙','星砂'],2,'拾光墨','把星砂磨細，紙纖維裡的字就會一點點浮上來。'],
- ['藥瓶裡要有夏夜的螢火。除了蜜橙、琥珀蜜，還要加什麼？',['夜露菇','晚香花','月光貝'],0,'螢火酒','夜露菇在暗處發光。瓶蓋要栓緊，免得夏天跑了。']
+const lessons=[
+ ['安夢香','「先把花瓣放在枕邊聞一聞。夠輕，才不會壓壞一個好夢。」'],
+ ['霧行水','「月光貝負責照路，鹽晶讓每一級石階都亮起來。兩個人出門記得分著用。」'],
+ ['拾光墨','「把星砂磨細。寫過字的紙有凹痕，舊字會慢慢浮上來。」'],
+ ['螢火酒','「夜露菇切開才會亮。瓶蓋要栓緊，上回我追著光點跑了半條街。」']
 ];
 const freeBottle=(s,k)=>s.stock[k]>reserved(s,k);
 const voyage=[
@@ -199,7 +199,7 @@ function voyageNeed(s){
  const [p,m,k]=step;
  if(month(s)<m)return m+' 月起開放';
  if(k===8?!s.made[k]:!freeBottle(s,k))return '需要'+recipes[k][0]+(k===8?'（Lv.7）':' × 1，預留訂單不計');
- if(s.trip?.place!==p||s.trip.cave)return '前往'+places[p];
+ if(s.trip?.place!==p)return '前往'+places[p];
  return fits(s,1)?'':'回程前需留 1 小時';
 }
 function localTask(s,kind,j){
@@ -213,11 +213,10 @@ function localTask(s,kind,j){
  }else if(kind==='observe'&&p===5&&!s.today.observed){
   s.today.observed=true;s.bag[7]++;
   note='轉動黃銅星盤，星砂從鏡筒裡簌簌落下。星砂 +1，諾亞好感 +'+befriend(s,6,1);
- }else if(kind==='quiz'&&p===6&&!s.today.quiz&&Number.isInteger(j)&&j>=0&&j<3){
-  const [,,ans,n,explain]=quiz[s.turn%quiz.length];s.today.quiz=true;
-  const ok=ans===j;
-  if(ok)s.dew++;
-  note=(ok?'「答對了，這份星露送妳！」星露 +1，米菈好感 +'+befriend(s,4,2):'「明天再試一回吧。」')+'　'+n+'・'+explain;
+ }else if(kind==='practice'&&p===6&&!s.today.quiz){
+  s.today.quiz=true;s.dew++;
+  const [name]=lessons[s.turn%lessons.length];
+  note='米菈把今天的'+name+'分妳一小杯。「下次換妳示範。」 星露 +1，米菈好感 +'+befriend(s,4,2);
  }else if(kind==='sail'&&!voyageNeed(s)&&voyage[s.sailing||0]){
   const step=s.sailing||0,[,,k,title,line]=voyage[step];
   if(k!==8)s.stock[k]--;

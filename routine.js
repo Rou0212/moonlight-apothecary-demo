@@ -26,7 +26,7 @@ function routineStart(s){
 function routineCheck(s,d){
  if(d?.owner!==s||d.time!==stamp(s)||s.trip||s.closing||s.queue.length||!routineRecipes(s).includes(d.i))return '請重新安排';
  const {i,pots,hours,price}=d;
- if(![pots,hours,price].every(Number.isInteger)||pots<1||pots>5||hours<1||hours>4||price<0||price>2)return '請重新安排';
+ if(![pots,hours,price].every(Number.isInteger)||pots<1||pots>5||hours<1||hours>4||price<0||price>1)return '請重新安排';
  const duration=pots*2+hours;
  if(!fits(s,duration))return '超過打烊時間';
  if(!routineFits(s,duration))return '今天是月底，請留時間交月單';
@@ -56,11 +56,11 @@ function routinePage(s){
   '<div class="routineCount">'+btn('−','rtPots '+(pots-1),'',pots===1)+'<strong>'+pots+' 鍋</strong>'+btn('＋','rtPots '+(pots+1),'',pots===5)+'</div></div>'+
   '<div class="routineNeeds">'+needs.map(k=>'<span'+(s.bag[k]<pots?' class="short"':'')+'>'+ingredients[k][3]+' '+ingredients[k][0]+' '+s.bag[k]+'/'+pots+'</span>').join('')+'</div>'+
   '<div class="routineStrip" role="group" aria-label="營業時數"><b>營業</b>'+choices([1,2,3,4].map(k=>[k,k+'h']),'rtHours',hours)+'</div>'+
-  '<div class="routineStrip" role="group" aria-label="營業價格"><b>售價</b>'+choices([[0,'85 折'],[1,'原價'],[2,'125%']],'rtPrice',price)+'</div>'+
+  '<div class="routineStrip" role="group" aria-label="營業價格"><b>售價</b>'+choices([[0,'85 折'],[1,'原價']],'rtPrice',price)+'</div>'+
   '<div class="routineBill" role="status">'+
   '<div><span>'+clock(s.hour)+'　備貨</span><span>最多 '+bottles+' 瓶'+(hold?'・預留 '+hold+' 瓶':'')+'</span></div>'+
   '<div><span>'+clock(from)+'　開店</span><span>'+name+' '+chosen+' 幣／瓶</span></div>'+
-  '<small>'+(s.shelf[i]?'沿用貨架':'加上架 '+name)+'・'+(price===1?'全店原價':price===2?'全店加價':'全店優惠')+'・'+clock(end)+' 結束</small></div>'+
+  '<small>'+(s.shelf[i]?'沿用貨架':'加上架 '+name)+'・'+(price===1?'全店原價':'全店優惠')+'・'+clock(end)+' 結束</small></div>'+
   (due&&s.rush.accepted?'<small class="routineAlert">大型委託 '+clock(s.rush.due%24)+' 到期，將依庫存結算</small>':'')+
   planReminder(s,hours+pots*2)+'<div class="routineFoot">'+btn('取消','lab')+
   (failed==='材料不足'?btn('找材料','source '+i,'green'):failed.startsWith('委託')?btn('查看委託','order','green'):
@@ -134,6 +134,6 @@ function routineCommand(s,key,arg,prev){
  if(key==='rtPick'&&routineRecipes(s).includes(k))shopDraft.i=k;
  if(key==='rtPots'&&k>=1&&k<=5)shopDraft.pots=k;
  if(key==='rtHours'&&k>=1&&k<=4)shopDraft.hours=k;
- if(key==='rtPrice'&&k>=0&&k<3)shopDraft.price=k;
+ if(key==='rtPrice'&&(k===0||k===1))shopDraft.price=k;
  return true;
 }

@@ -30,7 +30,8 @@ function handActions(s,i){
 }
 function beginCraft(s,i){
  if(!handNotes[i]||!fits(s,2)||s.trip||s.queue.length||s.closing||!recipeReady(s,i)||missing(s,i).length)return false;
- brewDraft={i,mix:[null,null,null,null],guide:false};
+ const inherited=s.oldPage?.scent===i&&!hasAroma(s,i);
+ brewDraft={i,mix:[inherited?handNotes[i][1]:null,null,null,null],guide:false,inherited};
  return true;
 }
 function potDrawing(){
@@ -131,7 +132,7 @@ function updateCraft(s,step=-1){
  });
  const knock=milaChime(s,i)&&mix[2]===handTargets(s,i)[2];
  if(knock&&step===2){ping(86,.24,.08);ping(93,.23,.055,.13)}
- bench.querySelector('.brewHint').textContent=(knock?'♪ 米菈輕敲鍋沿。':'')+craftHint(s,i,mix,guide);
+ bench.querySelector('.brewHint').textContent=(knock?'♪ 米菈輕敲鍋沿。':brewDraft.inherited&&mix[0]===handNotes[i][1]?'書籤記得第一味。':'')+craftHint(s,i,mix,guide);
  const prompt=bench.querySelector('.craftHintBtn');
  prompt.textContent=guide?'收起':'提示';prompt.setAttribute('aria-pressed',String(guide));
  const stars=bench.querySelector('.potQuality');
