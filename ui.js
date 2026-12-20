@@ -50,11 +50,15 @@ function expressiveFace(face,mood,size=96){
  return '<span class="face'+(tone?' mood-'+tone:'')+'">'+faceIcon(portraitId,size)+
   (tone?'<span class="emote" aria-hidden="true">'+emotes[tone]+'</span>':'')+'</span>';
 }
+// Revision only for corrected illustrations; old cached versions must not
+// override the current canonical character designs.
+const cgUrl=pic=>'assets/cg/'+pic+'.webp'+(pic==='bread06'?'?v=continuity1':'');
+const atlasUrl=sheet=>'assets/story12/'+sheet+'.webp'+(sheet==='fisher'?'?v=continuity1':'');
 function artImage(pic,kind='pathArt'){
  if(!Object.hasOwn(illustrations,pic))return '';
  const atlas=story12Atlas[pic];
- if(atlas)return '<span class="'+kind+' cgAtlas" role="img" aria-label="'+illustrations[pic]+'" style="aspect-ratio:16/9;background-image:url(assets/story12/'+atlas.sheet+'.webp);background-size:300% 400%;background-position:'+atlas.cell%3*50+'% '+Math.floor(atlas.cell/3)*100/3+'%;background-repeat:no-repeat"></span>';
- return '<img class="'+kind+'" '+(kind==='cg'?'fetchpriority="high"':'loading="lazy"')+' src="assets/cg/'+pic+'.webp" alt="'+illustrations[pic]+'">';
+ if(atlas)return '<span class="'+kind+' cgAtlas" role="img" aria-label="'+illustrations[pic]+'" style="aspect-ratio:16/9;background-image:url('+atlasUrl(atlas.sheet)+');background-size:300% 400%;background-position:'+atlas.cell%3*50+'% '+Math.floor(atlas.cell/3)*100/3+'%;background-repeat:no-repeat"></span>';
+ return '<img class="'+kind+'" '+(kind==='cg'?'fetchpriority="high"':'loading="lazy"')+' src="'+cgUrl(pic)+'" alt="'+illustrations[pic]+'">';
 }
 function taleCard(s,text,pic,actions=''){
  const [speaker,title,,receipt]=s.queue[0],p=s.trip?.place;
@@ -499,7 +503,7 @@ function render(){
  // Fetch just the next illustration while the player reads the current line.
  if(!panel&&s?.queue.length>1){
   const next=s.queue.slice(1,6).map(pictureFor).find(id=>Object.hasOwn(illustrations,id));
- if(next&&next!==pictureFor(s.queue[0]))new Image().src=story12Atlas[next]?'assets/story12/'+story12Atlas[next].sheet+'.webp':'assets/cg/'+next+'.webp';
+ if(next&&next!==pictureFor(s.queue[0]))new Image().src=story12Atlas[next]?atlasUrl(story12Atlas[next].sheet):cgUrl(next);
  }
 }
 function command(cmd){
