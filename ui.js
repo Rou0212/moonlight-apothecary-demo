@@ -350,7 +350,7 @@ function cover(){
  return `<div class="cover"><h1>月光藥房</h1><div class="subtitle serif">霧汐鎮的第十三盞燈</div>
  <div class="flex">${resume?btn('繼續遊戲','resume','gold'):''}${btn('開始新旅程',resume?'confirm':'new',resume?'':'gold')}</div>
  ${btn('選段試玩','samples','demoButton')}</div>
- <header>${styleButton()}${sound()}</header>`;
+ <header>${sound()}</header>`;
 }
 const reveal=(s,day)=>s.uiGuide==null||s.excerpt||s.turn+1>=day;
 const routineShown=s=>reveal(s,17)&&(s.uiGuide==null||s.excerpt||recipes.filter((_,i)=>i!==8&&discovered(s,i)).length>=2);
@@ -360,6 +360,7 @@ function uiGuide(s){
  const g=s.uiGuide,home=!panel,first=s.turn===0;
  const candidates=[
   ['port',first&&['map','directory'].includes(panel),'阿湛：「先來港口吧，我在魚攤旁邊。」'],
+  ['decor',reveal(s,3)&&home,'菲菲：「右邊多了裝潢鈕，擺點妳喜歡的東西吧。」'],
   ['study',reveal(s,5)&&home,'澄露：「今天翻翻窗邊那本書吧。」'],
   ['map',reveal(s,8)&&['map','directory'].includes(panel),'澄露：「今天去燈塔看看，還是走進螢草林？」'],
   ['craft',reveal(s,10)&&panel==='lab'&&!s.aromas?.some(Number.isFinite),'米菈：「這一鍋，妳想先放哪一味？」'],
@@ -382,11 +383,11 @@ let marketAdvice=null;
 function updateMarketAdvice(s,reason){
  if(!s||s.excerpt||s.closing||s.queue.length||s.trip||s.turn>=yearDays){marketAdvice=null;return}
  const shown=s.marketAdvice??={},lines=[];
- const recipe=recipes.findIndex((_,i)=>i!==8&&demandLabel(s,i).includes('↘'));
+ const recipe=s.turn>=5?recipes.findIndex((_,i)=>i!==8&&glutFactor(s,i)<=.8):-1;
  const marketScreen=['lab','shop','routine','runReport'].includes(panel);
  if(!shown.glut&&recipe>=0&&(marketScreen||(!panel&&['sell','rtGo'].includes(reason)))){
   shown.glut=true;
-  lines.push('洛恩：「'+recipes[recipe][0]+'最近大家都買到了，換點別的擺吧。」');
+  lines.push('小壯：「'+recipes[recipe][0]+'大家都買夠了，價錢在掉。換一瓶擺前面吧。」');
  }
  if(panel==='shop'&&!shown.shelf){
   shown.shelf=true;
@@ -416,9 +417,9 @@ function home(s){
  if(decorEditing(s))return decorLayer(s);
  const index=order(s);
  const note=s.filled?'本月已交單':recipes[index][0]+' × 1';
- const hint=guideLine||(s.turn===0&&s.hour===9?'小壯：「晴橙露留一瓶，剩下的上架吧。」':s.turn===83?'今天 21:00 結算借款。':s.hour>20?'今天可以提早休息了。':'');
+ const hint=guideLine||(s.turn===0&&s.hour===9?'小壯：「晴橙露留一瓶，剩下的上架吧。」':s.hour===9&&day(s)===7&&month(s)<12?'小壯：「'+(month(s)===1?'鎮上一個月只有七天，':'今天是月底，')+'明天就換 '+(month(s)+1)+' 月。'+(s.filled?'想送禮的人，今天記得送。':'月單別忘了交。')+'」':s.hour===9&&s.turn<30&&!stockCount(s)&&!recipes.some((_,i)=>i!==8&&recipeReady(s,i)&&!missing(s,i).length)?'小壯：「材料不夠煉一鍋了，先去港口補貨吧。」':s.turn===83?'今天 21:00 結算借款。':s.hour>20?'今天可以提早休息了。':'');
  const hot=festival(s)?.k??s.trend,r=s.rush;
- return `${decorLayer(s)}${catHome(s)}${knockButton(s)}<button class="houseEdit" data-cmd="decor">${decorIcon(4)}裝潢</button><header><div class="badge"><button class="planClock" data-cmd="plan"><div class="date serif">${month(s)} 月 ${day(s)} 日　${localClock(s.hour)}</div>
+ return `${decorLayer(s)}${catHome(s)}${knockButton(s)}${reveal(s,3)?'<button class="houseEdit" data-cmd="decor">'+decorIcon(4)+'裝潢</button>':''}<header><div class="badge"><button class="planClock" data-cmd="plan"><div class="date serif">${month(s)} 月 ${day(s)} 日　${localClock(s.hour)}</div>
  <small>Lv.${level(s)} ・ 剩 ${21-s.hour}h　${planTag(s)} ›</small></button><button class="weatherLink" data-cmd="fields">${skyLabel(s)}　›</button></div>
  <div class="nav">${btn('🪙 '+money(s.cash)+' 幣<br><small>待還 '+money(loan(s)-s.paid)+'<br>評價 ★ '+s.reputation+'</small>','ledger','badge')}${sound()}</div></header>
  <div class="notices">${btn('<div class="flex">'+tile(r?r.k:index,32,true)+'<div><small>'+(r?(r.accepted?'已接大單':'大型委託'):'本月訂單')+'</small><br>'+(r?(Math.floor(r.due/24)===s.turn?clock(r.due%24)+' 截止':recipes[r.k][0]+' × '+r.qty):note)+'</div></div>','order',r?'note urgent':'note')}
@@ -427,6 +428,7 @@ function home(s){
  ${message||hint||!saved?'<div class="toast" role="status">'+(message?chipify(message):hint)+(saved?'':'　⚠ 無法儲存，請勿關閉本頁')+'</div>':''}
  <footer>${[['煉藥','lab',7,'2 小時'],['開店','shop',0,'1–4 小時'],['外出','map',6,'逛城鎮'],['讀書','study',5,'2 小時'],['手帳','book',8,todayItems(s).length],['休息','rest',null,'提早打烊']].filter(([,id])=>id!=='study'||reveal(s,5)).map(([title,id,i,time])=>btn((i===null?'':tile(i,42))+'<span>'+title+(id==='book'?(time?'<small aria-label="今天有 '+time+' 件事">✦'+time+'</small>':''):'<small>'+time+'</small>')+'</span>',id,'',id==='study'&&!fits(s,2)||id==='map'&&!fits(s,1))).join('')}</footer>`;
 }
+const trendTag=(s,i)=>i===s.trend&&glutFactor(s,i)>=.95?'流行・':'';
 function row(icon,title,info,button=''){
  return `<div class="row">${icon}<div class="grow"><b>${title}</b><small>${info}</small></div>${button}</div>`;
 }
@@ -467,7 +469,8 @@ const bottleStories=[
 let bottlePage=0,albumFrom='book';
 const plate=i=>String(i+1).padStart(2,'0');
 function albumButton(s){
- return btn('藥水圖鑑　'+discoveredCount(s)+' / '+recipes.length,'album','full albumLink');
+ const n=discoveredCount(s);
+ return btn('藥水圖鑑　'+(n>=5?n+' / '+recipes.length:'已收 '+n+' 種'),'album','full albumLink');
 }
 function bottleArt(i,paint){
  if(i>=9)return '<span class="vial friendshipIcon" role="img" aria-label="'+recipes[i][0]+(paint?'手繪圖':'像素圖')+'" style="background-image:url(assets/lesson-'+(paint?'paint':'pixel')+'-'+i+'.webp);background-size:100% 100%"></span>';
@@ -538,14 +541,14 @@ function lab(s){
  (s.ember?'　餘燼炭 × '+s.ember:'')+'</small></div>'+btn('材料袋','bag')+'</div>'+
  (s.kelp?kelpRow(s):'')+
  recipes.map(([name,min,,,needs],i)=>{
-  if(!recipeKnown(s,i))return '';
+  if(!recipeKnown(s,i)||min>level(s)+1)return '';
   const lock=level(s)<min,lack=missing(s,i),done=i===8&&s.made[8];
   const detail='<span class="formula">'+needs.map(k=>'<span class="'+(s.bag[k]?'':'needItem')+'" title="'+materialName(k)+'">'+materialName(k)+' '+(s.bag[k]?'×'+s.bag[k]:' 缺')+'</span>').join('')+'</span>';
-  return row(tile(i,53,true),name+' <span class="brewPrice">'+(i===8?'劇情物品':(i===s.trend?'流行・':'')+priceOf(s,i)+' 幣'+demandLabel(s,i))+'</span>',(i===8?'限煉一盞，無法販售<br>':'')+(done?'已收進手帳':detail+(i===8||lock?'':'庫存 '+s.stock[i]+'　')+(lock?'':'成功 '+rate(s,i)+'%'+(s.kelp&&rate(s,i)<100?'・潮眠藻保護':''))),
+  return row(tile(i,53,true),name+' <span class="brewPrice">'+(i===8?'劇情物品':trendTag(s,i)+priceOf(s,i)+' 幣'+demandLabel(s,i))+'</span>',(i===8?'限煉一盞，無法販售<br>':'')+(done?'已收進手帳':detail+(i===8||lock?'':'庫存 '+s.stock[i]+'　')+(lock?'':'成功 '+rate(s,i)+'%'+(s.kelp&&rate(s,i)<100?'・潮眠藻保護':''))),
    done||lock?btn(done?'已點亮':'Lv.'+min,'brew '+i,'green',true):
    lack.length?btn('找材料','source '+i,'findMats'):
    handActions(s,i));
- }).join('');
+ }).join('')+(far=>far?'<p class="box farRecipes">還有 '+far+' 種配方，升級後陸續出現</p>':'')(recipes.filter(([,min],i)=>recipeKnown(s,i)&&min>level(s)+1).length);
 }
 function shop(s){
  const hold=!s.filled&&s.stock[order(s)]>heldForRush(s,order(s)),f=festival(s);
@@ -557,10 +560,14 @@ function shop(s){
  '<div class="priceStats" aria-live="polite">'+
   [['★','每小時評價',(delta>0?'+':'')+delta+'/h'],['👥','每小時來客',visitors(s).toFixed(2)+'/h'],['🤝','成交率',odds(s)+'%'],['🧪','可售',stockCount(s)+' 瓶']].map(([icon,label,n])=>'<span title="'+label+'"><i aria-hidden="true">'+icon+'</i><span class="forSpeech">'+label+'</span>'+n+'</span>').join('')+'</div>'+
  '<div class="peakInfo"><span>👥 高峰 13–17 時</span><span>'+recipes[s.trend][0]+' ×1.2'+(loyalCount(s)?'　熟客 +'+loyalCount(s):'')+'</span></div>'+
- '<div class="hoursGrid">'+[1,2,3,4].map(h=>btn('營業 '+h+' 小時<br><small>'+(fits(s,h)?'到 '+clock(s.hour+h):'時間不足')+(fits(s,h)&&planRisk(s,h)?'<br>'+planRisk(s,h):'')+'</small>','sell '+h,'green'+(planRisk(s,h)?' planWarning':'')+(currentPin(s)!=null&&s.plan.suggest===s.hour+h?' planSelected':''),!stockCount(s)||!fits(s,h))).join('')+'</div>'+
+ '<div class="hoursGrid">'+[1,2,3,4].map(h=>btn('營業 '+h+' 小時<br><small>'+(fits(s,h)?'到 '+clock(s.hour+h)+'<br>'+guestHint(s,h):'時間不足')+(fits(s,h)&&planRisk(s,h)?'<br>'+planRisk(s,h):'')+'</small>','sell '+h,'green'+(planRisk(s,h)?' planWarning':'')+(currentPin(s)!=null&&s.plan.suggest===s.hour+h?' planSelected':''),!stockCount(s)||!fits(s,h))).join('')+'</div>'+
  (hold?btn('已保留 '+recipes[order(s)][0]+' × 1　交付訂單','order','full'):'')+
- (s.stock.some(Boolean)?s.stock.map((n,i)=>n&&i!==8?row(tile(i,48,true),(i===s.trend?'流行・':'')+recipes[i][0]+' × '+n,'🪙'+priceOf(s,i)+'／瓶'+demandLabel(s,i)+(glutFactor(s,i)<.95?' 供應足':'')+(reserved(s,i)?'　預留 '+reserved(s,i)+' 瓶':''),btn(s.shelf[i]?'已上架':'上架','shelf '+i,s.shelf[i]?'active':'')):'').join(''):'<p class="box">貨架空了，先去煉一鍋吧。</p>')+
+ (s.stock.some(Boolean)?s.stock.map((n,i)=>n&&i!==8?row(tile(i,48,true),trendTag(s,i)+recipes[i][0]+' × '+n,'🪙'+priceOf(s,i)+'／瓶'+demandLabel(s,i)+(glutFactor(s,i)<.95?' 供應足':'')+(reserved(s,i)?'　預留 '+reserved(s,i)+' 瓶':''),btn(s.shelf[i]?'已上架':'上架','shelf '+i,s.shelf[i]?'active':'')):'').join(''):'<p class="box">貨架空了，先去煉一鍋吧。</p>')+
  btn('前往煉藥鍋','lab','full');
+}
+function guestHint(s,n){
+ let e=loyalCount(s);for(let h=0;h<n;h++)e+=visitors(s,s.hour+h);
+ return e<.95?'👥 客人少':'👥 約 '+Math.round(e)+' 位';
 }
 function study(s){
  return row(tile(0,75),'澄露　Lv.'+level(s),'累積經驗 '+s.xp+'　'+(level(s)===8?'已達最高等級':'再 '+(200-s.xp%200)+' 點升級'))+
@@ -607,7 +614,7 @@ function book(s){
   }
   case 3:
    body='<p>澄露　Lv.'+level(s)+'　經驗 '+s.xp+'<br>調藥 '+s.skill+'/5　待客 '+s.charm+'/5<br>月單 '+s.orders+'/12　大型委託 '+s.completed+' 張</p>'+
-    nav([['材料袋','bag'],['帳本','ledger'],['市集公告','notice'],['玩法','help'],...(!reveal(s,5)?[['讀書','study']]:[])])+(reveal(s,15)||growthTracks.some(track=>track.score(s)>=2)?growthButton(s):'<details class="journal"><summary>其他店務</summary>'+growthButton(s)+'</details>')+tryAgain(s)+
+    nav([['材料袋','bag'],['帳本','ledger'],['市集公告','notice'],['玩法','help']])+(reveal(s,15)||growthTracks.some(track=>track.score(s)>=2)?growthButton(s):'<details class="journal"><summary>其他店務</summary>'+growthButton(s)+'</details>')+tryAgain(s)+
     '<div class="journalNav options">'+styleButton()+btn('回標題','title')+'</div>'+
     '<small>'+(s.excerpt?'選段試玩中':saved?'進度已存到這個瀏覽器。':'⚠ 無法儲存，請勿關閉本頁')+'</small>';break;
  }

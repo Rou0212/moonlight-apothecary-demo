@@ -34,7 +34,7 @@ const intro = [
 ];
 // 每月首日觸發
 const chapters = [
- ['裂開的月亮',4,'[驚]所有船都進港了。可我剛剛數了三遍，水裡還有第十三盞桅燈。那艘船沒有影子。',0,0],
+ ['裂開的月亮',4,'[驚]我是守白帆燈塔的嶼禾，剛從塔上跑下來。所有船都進港了，可我數了三遍，水裡還有第十三盞桅燈。那艘船沒有影子。',0,0],
  ['瓶裡的敲門聲',3,'[驚]叩、叩叩。半夜有人從空瓶裡敲門。我回敲兩下，牠居然跟我說早安。',1,1],
  ['回信',5,'[想]把空瓶泡進晚香花茶裡。你瞧，瓶底浮出一行字，「請告訴我們，岸在哪裡？」',2,3],
  ['缺頁的航海誌',4,'[想]舊簿子裡記著一艘「小滿號」。每次起霧，它都載著一船沒寄出去的信出航。',3,2],
@@ -513,6 +513,11 @@ function action(s,kind,i,random=Math.random,values){
    }
    s.reputation=Math.min(100,Math.max(0,Math.round((s.reputation+reputationChange[s.price])*10)/10));
    if(h+1<i){s.hour++;if(s.rush&&s.rush.due<=stamp(s))resolveRush(s,false,true)}
+  }
+  if(!guests&&i>=2){
+   // A shop open for two hours or more always sees at least one visitor.
+   const k=available();guests=1;
+   if(k>=0){sold++;s.today.sales[k]++;total+=recordSale(s,k);s.stock[k]--}
   }
   if(values)Object.assign(values,{sold,guests,total,bonus});
   s.today.sold+=sold;s.today.opened=true;

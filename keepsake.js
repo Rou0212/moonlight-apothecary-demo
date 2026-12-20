@@ -88,7 +88,7 @@ function openPlan(s,i){
  const pick=i??currentPin(s);
  const chosen=open.includes(pick)?pick:open[0];
  const names=open.map(id=>btn(people[actors[id]].name,'pin '+id,id===chosen&&(pick==null||open.includes(pick))?'active':'')).join('');
- let page='<div class="timelineBar"><b>'+month(s)+' 月 '+day(s)+' 日　'+clock(s.hour)+'</b><small>打烊前還有 '+freeHours(s)+' 小時</small></div>';
+ let page='<div class="timelineBar"><b>'+month(s)+' 月 '+day(s)+' 日　'+clock(s.hour)+'</b><small>本月第 '+day(s)+'/7 天・打烊前還有 '+freeHours(s)+' 小時</small></div>';
  if(message?.startsWith('營業 '))page+='<p class="planReceipt">'+escapeText(message)+'</p>';
  if(pick!=null&&!open.includes(pick)&&actors[pick]!=null){
   return page+'<p class="box">'+people[actors[pick]].name+'・今日已過，可改天再約</p>'+
@@ -102,7 +102,7 @@ function openPlan(s,i){
  '<div class="timeLine"><span><b>'+clock(s.hour)+'</b>現在出發</span><i>›</i><span><b>'+clock(ap.start)+'</b>'+(ap.wait?'等 '+ap.wait+'h 後見面':'見面')+'</span><i>›</i><span><b>'+clock(ap.end)+'</b>回藥房</span></div>'+
  (ap.extra?'<div class="planExtra">'+(ap.full?'＋2h　最晚 '+clock(ap.latest)+' 出發，'+clock(ap.end+ap.extra)+' 回店。':'今天能見面，不能多陪<br>另日 ＋2h　最晚 '+clock(ap.latest)+' 出發。')+'</div>':'')+
  btn(ap.wait?'等候並赴約':'現在赴約','attend '+chosen,'green full')+
- '<h3>如果先開店…</h3><div class="planOptions">';
+ '<details class="planFold"><summary>先開店再赴約？看看幾點收店 ›</summary><div class="planOptions">';
  for(let h=1;h<=4;h++){
   const end=s.hour+h,later=planAt(s,chosen,h);
   if(end>21)continue;
@@ -110,7 +110,7 @@ function openPlan(s,i){
   const desc=!later?.ok?'今天趕不上':later.full?clock(later.end)+' 回店'+(later.extra?'，可多陪到 '+clock(later.end+later.extra):''):clock(later.end)+' 回店，無法多陪';
   page+=btn('<b>'+h+'h ・ '+clock(end)+' 收店</b><span>'+desc+'</span>','planShop '+(chosen*10+h),warn?'latePlan':'');
  }
- page+='</div><small>🕐 試排，去貨架才確認營業</small>'+
+ page+='</div><small>🕐 試排，去貨架才確認營業</small></details>'+
  (currentPin(s)===chosen?btn('取消今天的提醒','unpin','full'):btn('提醒我去找'+people[k].name,'rememberPlan '+chosen,'full'))+
  btn('查看所有支線','paths','full');
  return page;

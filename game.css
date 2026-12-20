@@ -642,6 +642,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 .choiceBtn small,.conversation .taleReward{display:block;color:#ffe1a5;font-size:13px;line-height:1.5;margin-top:4px}
 .choiceBtn small{color:#7a4f2c;font-weight:700;font-size:14px}
 .choiceBtn small .heart{color:#d9466a}
+.choiceBtn small:empty{display:none}
 .choiceBtn:disabled small{color:#9a8574}
 .conversation .taleReward{color:#a5e8db}
 .panel .meetBook{margin:2px 0 9px}

@@ -238,8 +238,9 @@ function conversationActions(s,k,topic){
  const decision=pendingReply(s);
  if(decision)return '<div class="choiceNote">'+(s.trip.scripted&&s.trip.decision===1?'回答會影響第 3 章':'想怎麼回答？')+'</div>'+
   decision.map(({label,bill,gain,extra},j)=>{
-   const late=!fits(s,1+extra);
-   return btn(label+'<small><span class="heart">♥</span> +'+gain+(bill?'　🪙 −'+bill:'')+(extra?'　🕐 +'+extra+'h':'')+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
+   const late=!fits(s,1+extra),same=decision.every(d=>d.gain===gain);
+   const tags=[same?'':'<span class="heart">♥</span> +'+gain,bill?'🪙 −'+bill:'',extra?'🕐 +'+extra+'h':''].filter(Boolean).join('　');
+   return btn(label+'<small>'+tags+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
   }).join('');
  if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage gold" aria-label="繼續對話">▸</button>';
  if(s.trip.invite)return btn('回藥房　'+clock(s.hour+travel[s.trip.place]),'next','gold');
@@ -252,7 +253,8 @@ function conversationActions(s,k,topic){
   return btn(people[k].topics[j][0]+' · 15 分','ask '+j,'',!talkReady(s,k,j));
  }).join('')+(chatsToday(s,k)>=2?'<small>今天聊過兩個話題了，明天再來吧。</small>':'')+lessonOffer(s,k);
  if(s.affinity[k]>=100||s.gifted[k]===month(s))return topics+btn(s.affinity[k]>=100?'好感已滿':'本月已送禮','give','give',true)+quit;
- const gifts=favorite[k].map(i=>{
+ const known=favorite[k].filter(i=>recipeReady(s,i)||s.stock[i]>0);
+ const gifts=(known.length?'':'<small>還做不出對方喜歡的藥水，學會後再來送吧。</small>')+known.map(i=>{
   const ready=giftReady(s,k,i);
   const label='送'+recipes[i][0]+(ready?' × 1':reserved(s,i)?'（已留單）':'（缺貨）');
   return btn(label,'give '+i,'give',!ready);
