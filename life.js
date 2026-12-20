@@ -57,17 +57,75 @@ const streetSolo={
  6:['偏了兩度。','這回對了。']
 };
 const streetSky={晴:'clear',雨:'rainy',雪:'snowy',霧:'foggy'};
+// The town can only know what the player has witnessed. Use the existing
+// order of the two speakers, even when their route numbers differ.
+function sharedScene(s,key){
+ if(s.turn%3!==1)return null;
+ const [a,b]=key.split(',').map(Number);
+ if(!Number.isInteger(b))return null;
+ const i=actors.indexOf(a),j=actors.indexOf(b);
+ if(!(s.bonds[i]>=1&&s.bonds[j]>=1))return null;
+ if(key==='3,7'&&s.bonds[0]>=2){
+  if(s.paperFound)return ['今晚來吃飯。','要帶魚嗎？'];
+  return fork(s,0,['結怎麼鬆？','碰這一頭。'],['有撈到紙嗎？','再撒一網。'],null);
+ }
+ if(key==='1,4'&&s.bonds[5]>=2)return fork(s,5,['湯好香呀。','澄露教的。'],['第幾鍋呀？','第五鍋！'],null);
+ if(key==='0,6'&&s.bonds[6]>=2)return fork(s,6,['看到星星了？','兩個人都看見。'],['風鈴響了？','是貓鈴。'],null);
+ return null;
+}
 function streetScene(s,locals){
  const sky=s.trip.place<=2?streetSky[weather(s)]:'inside';
  const dusk=phase(s.hour)===2,key=locals.join(',');
  const variant={rainy:2,snowy:3,foggy:4}[sky]??(key==='0,6'||key==='1,4'?Number(dusk):(s.turn+phase(s.hour))%2);
  const pair=streetPairs[key];
  // A scripted guest may temporarily share a scene with a different resident.
- const lines=pair?pair[variant]:locals.length===1?streetSolo[locals[0]]:null;
+ const lines=pair?(sharedScene(s,key)||pair[variant]):locals.length===1?streetSolo[locals[0]]:null;
  return {lines,solo:locals.length===1,sky,dusk,kind:sky};
 }
+
+// A line for each of the two choices on each route. Keep future discoveries
+// out of the greeting until chapter three has actually happened.
+const betweenChapters=[
+ ['窗台上那卷紙，我用魚罐頭壓好了。……空罐。我有洗。','昨晚我夢見那張紙又漂走了。醒來一伸爪，就碰到妳的袖子。'],
+ ['我把鐘繩接長了。下回妳在樓下敲兩下，我就知道該帶幾顆橘子下去。','備用燈的油我添滿了。下次霧裡有人問路，換我回他一閃。'],
+ ['船家說，種子放在船長室裡呢。我家老頭子出海都沒睡過那麼好的床。','那孩子每天蹲在藥房門口，問小芽睡飽了沒。妳小時候也這樣。'],
+ ['今天揉麵糰，一不小心又捏了個橘子船頭。妳說它能逆著潮水回來嗎？','烤箱邊那張紙沾了麵粉，擦都擦不掉。還好，「留一半」三個字還在。'],
+ ['靠窗那張桌子有隻腳短了一點。我拿舊船票墊著，剛剛好。','妳挑的海藍色信紙，寫錯一張我就摺一艘船。桌上快有一支船隊了。'],
+ ['我把門鈴搖了三次，練習一聽見就熄火。……妳敢笑，我就掛到妳家去。','我把第五鍋那頁念給自己聽了。好奇怪，這回我連一個字都不想改。'],
+ ['我的觀測簿多了一欄，叫「誰也看見了」。第一格已經填好妳的名字。','我把鈴鐺掛在望遠鏡旁。別笑，我在記錄一顆星聽起來像什麼。'],
+ ['我打了十二個結。第十二個終於像盞燈了。前面那十一個……像蝦。','藍繩子還在胸前口袋裡。我補網的時候，手會自己去摸一下。']
+];
+const afterChapters=[
+ ['帳本翻到那兩個印章就好。後面那幾筆魚乾的帳，明天再看。','今天也只准抱三秒。我數。……一。……一。妳別催。'],
+ ['我又刻了一枚小船章。等我回來，妳把船蓋在燈塔旁邊，好嗎？','我把妳說的「一定要回來」寫在值班表上了。這一班我可不敢忘。'],
+ ['抽屜裡的標籤別收太深呀。小孩子的手，頂多摸得到第一格。','陪婆婆坐一會兒吧。兩個人一起等，連茶都涼得慢些。'],
+ ['那天分給我的杏仁帆，我又烤了兩片。這次換我分給妳。','小壯把那一口吃得好慢。我以為牠不愛吃，結果牠在等第二口！'],
+ ['霧汐鎮三個字我寫得太大了。小弟要回信，得另外找個信封。','我把指南針擱在門口。它總往屋裡指，我就進去多坐了一會兒。'],
+ ['我照著那朵花又畫了幾遍。怎麼每一朵都長得像妳的帽子？','明年洗鍋子的比賽，刷子我都挑好了。妳可別想叫小壯代打。'],
+ ['我的星圖上只有「回家」這顆星，連不識字的小孩都指得出來。','我把指南針帶來了。今天要往哪裡迷路？'],
+ ['箱子上那盞燈，從岸上都看得清楚。媽說那是她最喜歡的一箱。','空箱子裡的藥瓶會滾。我拿舊圍巾裹著，這下它也暖和了。']
+];
+function choiceGreeting(s,k){
+ const i=actors.indexOf(k),stage=s.bonds[i];
+ // A calendar-driven greeting is stable across reloads and costs no action.
+ if((s.turn+i)%3===0){
+  if(stage===2)return fork(s,i,...betweenChapters[i]);
+  if(stage===3)return afterChapters[i][s.paths?.[i]?.[2]];
+ }
+ if((s.turn+i)%3!==1||!stage)return '';
+ if(k===fisher&&s.bonds[0]>=2){
+  if(s.paperFound)return '小壯來問，撈一張紙要多少魚。我說一條。牠拿尾巴在沙上畫了一條給我。';
+  return fork(s,0,'小壯來學怎麼打活結，說要一拉就鬆。用爪子打結，還真有點難。','小壯說撈到紙捲就喊牠一聲。……牠就坐在我旁邊。');
+ }
+ if(k===1&&s.bonds[5]>=2)return fork(s,5,'米菈剛才端了碗湯來。還沒喝呢，她就先說，這一口要謝謝妳。','米菈把那一頁攤給我看了。那孩子呀，總算捨得拿自己的筆寫配方了。');
+ if(k===0&&s.bonds[6]>=2)return fork(s,6,'諾亞要我別擦掉玻璃上那兩個小圈。他說一個是他畫的，一個是妳畫的。','諾亞問我，鈴聲能傳多遠。我想，得看是誰在等那一聲吧。');
+ return '';
+}
 function streetGreeting(s,k){
- const prior=echo(s,actors.indexOf(k))||callbacks[k][s.memory[k]];
+ const line=choiceGreeting(s,k);
+ if(line)return line;
+ const i=actors.indexOf(k);
+ const prior=(s.bonds[i]===3&&echo(s,i))||callbacks[k][s.memory[k]];
  if(prior&&(s.talked[k]===s.turn||s.turn%2===1))return prior;
  const p=s.trip.place,h=phase(s.hour);
  const close=hearts(s,k);

@@ -1,0 +1,58 @@
+.cover .demoButton,.pixel .cover .demoButton{margin-top:12px;background:#23364aeb;border:1px solid #e5be80;color:#fff1cf;min-height:38px;padding:6px 22px;letter-spacing:.08em;font-size:15px}
+.panel .sampleCard{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:12px 14px;letter-spacing:0;margin:10px 0;background:linear-gradient(120deg,#fffdf3,#f9e9c5);border-radius:15px}
+.sampleCard>span:nth-child(2){flex:1}
+.sampleCard small,.planScene small,.paperSlip small,.inkSign small{display:block;font-size:13px;line-height:1.55;font-weight:400}
+.sampleCard b{font:700 19px/1.6 'Songti TC','PMingLiU',serif;color:#235a58}
+.sampleCard i,.timeLine i{font:24px serif;color:#a45f42}
+.sampleCard .record,.planScene .record,.paperSlip .record{height:54px;width:54px;flex:none}
+.sampleLinks{display:flex;justify-content:center;gap:5px;margin:9px 0;flex-wrap:wrap}
+.sampleLinks button{font-size:14px;letter-spacing:0}
+.sampleIntro{margin:6px 0 14px;font-size:14px}
+.planButton{font-weight:600;font-size:13px;display:block;margin:1px 0 0;border:0;padding:0 2px;background:transparent;color:#ffe19c;box-shadow:none}
+.planClock{background:none;border:0;box-shadow:none;padding:0;text-align:left;display:block}
+.planClock small{display:block;color:#b6f0e2;font-size:13px;letter-spacing:0}
+.panel .planLink{font-size:14px;letter-spacing:0;margin:4px 0 9px;color:#235957;background:#e4eee1}
+.panel .planLink.caution,.planExtra{background:#fbe6c9;color:#8b391d}
+.planExtra{padding:8px 12px;font-size:14px;border-radius:9px;line-height:1.55}
+.planPicks{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 12px}
+.planPicks button{font-size:14px;min-height:39px;box-shadow:none}
+.timelineBar,.planScene,.paperSlip,.inkSign>div{display:flex;align-items:center;gap:11px}
+.timelineBar{justify-content:space-between;flex-wrap:wrap;font-size:15px}
+.planScene{background:#293754;color:#fff4d4;padding:12px;border-radius:14px 14px 0 0}
+.planScene .record{box-shadow:0 0 0 2px #f0c785}
+.planScene small{color:#f5d59d}
+.timeLine{display:flex;justify-content:space-evenly;align-items:center;gap:4px;padding:12px 4px;text-align:center;background:#f5e4c9;border-radius:0 0 14px 14px;margin-bottom:8px}
+.timeLine b{display:block;font:bold 20px/1.3 Georgia,serif;color:#255957}
+.timeLine span{font-size:12px;color:#69472a}
+.planOptions{display:grid;gap:6px;margin:9px 0}
+.panel .planOptions button{display:flex;justify-content:space-between;text-align:left;font-size:14px;letter-spacing:0;line-height:1.5;gap:4px;flex-wrap:wrap;box-shadow:none;min-height:42px;align-items:center}
+.planOptions button span{font-weight:400;color:#156058}
+.panel .planOptions button.latePlan span{color:#92382b}
+.panel .hoursGrid button.planSelected{outline:3px solid #c58739;outline-offset:1px}
+.panel .hoursGrid button.planWarning{background:#853e34}
+.panel .hoursGrid button.planWarning small{color:#fff3e3}
+.dayLetter{border:1px solid #c9a56c;border-radius:15px;margin:14px 0;background:#fffaf0;overflow:hidden}
+.dayLetter>p{padding:0 16px;color:#533140;line-height:1.85}
+.dayLetter>.full{margin:4px 4% 12px;width:92%}
+.dayLetter .planScene{padding:8px 12px}
+.dayLetter .planScene small{margin-left:auto}
+.inkSign,.paperSlip,.autograph{background:#f4e6cb;border-radius:12px;padding:12px 14px;margin:10px;font-size:15px}
+.inkSign>div{margin-top:9px}
+.inkSign button{flex:1;min-height:44px;letter-spacing:0;font-size:14px}
+.autograph{font:700 19px/1.6 'Songti TC',serif;text-align:center;color:#763761;letter-spacing:.13em}
+@media(max-width:420px){.panel .sampleCard{padding:10px;gap:9px}.sampleCard .record{width:46px;height:46px}.panel .planOptions button{display:grid;gap:1px}.panel .hoursGrid button{font-size:13px}.panel .hoursGrid small{font-size:11px}.panel .inkSign button{padding:8px 4px}.planClock small{font-size:11px}.planScene{gap:9px}.planScene small{font-size:12px}.dayLetter .planScene{flex-wrap:wrap}}
+@media(max-height:485px){.cover .demoButton,.pixel .cover .demoButton{margin-top:5px;min-height:32px}.cover .subtitle{margin:3px auto}}
+.growthHead .record{height:52px}
+.growthTrack .tile{height:var(--sz);width:var(--sz)}
+@supports not (aspect-ratio:1/1){
+ .tile{height:var(--sz)}
+ .headshot{height:var(--size,56px)}
+ .planScene .record,.sampleCard .record{height:54px}
+ .planScene>.record,.sampleCard>.record,.growthHead>.record{margin-right:10px}
+ .planPicks button{margin:0 4px 4px 0}
+}
+.planReceipt{margin:7px 0;color:#215d58;line-height:1.6;font-size:14px}
+@supports not (aspect-ratio:1){
+ .planPicks button,.sampleLinks button{margin:2px}
+ .planScene .record,.sampleCard .record,.paperSlip .record{margin-right:10px}
+}

@@ -3,14 +3,21 @@ const scene=document.querySelector('#scene');
 document.querySelector('#lights').innerHTML=Array.from({length:25},(_,i)=>
  '<i style="left:'+((i*37)%100)+'%;top:'+(32+i*29%50)+'%;animation-delay:-'+i*.71+'s"></i>').join('');
 const storageKey='mistport-v1';
+let bookmark=null;
 let game=null, panel='', message='', saved=true, archive=[], resume=null,pixel=true;
 try{
  const stored=JSON.parse(localStorage.getItem(storageKey)||'null');
- if(stored){resume=restore(stored.game);archive=stored.archive||[];pixel=stored.pixel??true}
+ if(stored){
+  bookmark=stored.bookmark||null;
+  resume=restore(stored.game);
+  archive=stored.archive||[];pixel=stored.pixel??true;
+  restoreDiary(resume);
+ }
 }catch{saved=false}
 function save(){
+ if(game?.excerpt)return;
  if(game)resume=game;
- try{localStorage.setItem(storageKey,JSON.stringify({game:resume,archive,pixel}));saved=true}
+ try{localStorage.setItem(storageKey,JSON.stringify({game:resume,archive,pixel,bookmark}));saved=true}
  catch{saved=false}
 }
 let audio, music=false, beat=0;
@@ -45,7 +52,7 @@ const sound=()=>`<button class="sound ${music?'':'muted'}" aria-label="${music?'
 const styleButton=()=>btn(pixel?'切換手繪店景':'切換像素店景','style','styleChoice');
 
 function expressiveFace(face,mood,size=96){
- const tone=mood&&Object.hasOwn(emotes,mood)?mood:'';
+ const tone=mood&&Object.prototype.hasOwnProperty.call(emotes,mood)?mood:'';
  const portraitId=[0,1,2,9].includes(face)?({smile:0,shock:2,sad:1}[tone]??face):face;
  return '<span class="face'+(tone?' mood-'+tone:'')+'">'+faceIcon(portraitId,size)+
   (tone?'<span class="emote" aria-hidden="true">'+emotes[tone]+'</span>':'')+'</span>';
@@ -56,7 +63,7 @@ const artRevision='?v=look2';
 const cgUrl=pic=>'assets/cg/'+pic+'.webp'+artRevision;
 const atlasUrl=sheet=>'assets/story12/'+sheet+'.webp'+artRevision;
 function artImage(pic,kind='pathArt'){
- if(!Object.hasOwn(illustrations,pic))return '';
+ if(!Object.prototype.hasOwnProperty.call(illustrations,pic))return '';
  const atlas=story12Atlas[pic];
  if(atlas)return '<span class="'+kind+' cgAtlas" role="img" aria-label="'+illustrations[pic]+'" style="aspect-ratio:16/9;background-image:url('+atlasUrl(atlas.sheet)+');background-size:300% 400%;background-position:'+atlas.cell%3*50+'% '+Math.floor(atlas.cell/3)*100/3+'%;background-repeat:no-repeat"></span>';
  return '<img class="'+kind+'" '+(kind==='cg'?'fetchpriority="high"':'loading="lazy"')+' src="'+cgUrl(pic)+'" alt="'+illustrations[pic]+'">';
@@ -141,7 +148,9 @@ function playNotes(){
  ['煉藥、星露與潮眠藻','快煉、手作都花 2 小時。手作選一味先下鍋，其餘材料會自動加入。裝瓶前都可以調整，關閉不耗材。','研磨、火候和攪拌每答對一項就多一顆星，成功率提升 2%。雨雪天火力加一檔，最高旺火。二星、三星成功時額外獲得 1、2 點經驗。','三星且第一味選對，就會煉出隱藏香調。每種初次成功都能獲得一份星露，配方會記在圖鑑裡。失敗留下的餘燼炭，會自動讓下一次有失敗風險的手作提高 5% 成功率。','一般藥水每鍋三瓶。成功時自動用一份星露多做一瓶。失敗也會耗材，有潮眠藻就自動用一份救回整鍋。引航星燈限一盞，不能出售。','9:00 至 17:00 到港口問阿湛「今天撈到什麼？」第一次一定有潮眠藻，之後每天一次，兩顆心後機率從 30% 升至 50%。','在採集簿用一份限定素材製成花草露，下一鍋原本有失敗風險的藥必定成功，採集紀錄保留。'],
  ['開店、評價與圖示','🕐 時間　👥 來客　🤝 成交率　🧪 瓶數　🪙 星幣　★ 評價　💧 星露　✨ 經驗　♥ 好感','一次開店 1 至 4 小時，13:00 至 17:00 人最多。評價愈高，客人愈常來。流行藥水售價 ×1.2，客人會先買。',...priceNotes],
  ['訂單、節慶與還款','每月 7 日 21:00 前要親自交月單，會預留一瓶。傍晚有時會收到大型委託，接單兩天內可提前交貨。到期時備齊就自動交貨，缺貨只解除預留。','4、7、10、12 月第 2 天有節慶，上架指定藥水，每次開店可多賣至多三瓶。','點右上角看帳本。12 月 7 日 21:00 自動結算，只算現金和已還款。'],
- ['外出、赴約與送禮','外出會預留回程時間。點人物聊天，每個話題 15 分鐘。每天首次聊天好感 +3，聊到喜愛話題再 +3。每月可送一次喜歡的藥，送禮 +8、月單 +6、大型委託 +8。送禮和交單都不耗時間。','手帳「同行的人」可以赴約、重讀。赴約需計入等候及來回，故事 1 小時、謝禮 200 幣，部分選項另花 2 小時。第 2 章需兩顆心（20 點），第 3 章需四顆心（45 點）。第二章的回答會改變後續劇情，錯過月份仍可補。'],
+ ['外出、赴約與送禮','外出會預留回程時間。點人物聊天，每個話題 15 分鐘。每天首次聊天好感 +3，聊到喜愛話題再 +3。每月可送一次喜歡的藥，送禮 +12、月單 +6、大型委託 +8。送禮和交單都不耗時間。','手帳「同行的人」可以赴約、重讀。赴約需計入等候及來回，故事 1 小時、謝禮 200 幣，部分選項另花 2 小時。第 2 章需兩顆心（20 點），第 3 章需四顆心（45 點）。第二章的回答會改變後續劇情，錯過月份仍可補。'],
+ ['行程與窗邊的便條','點左上角的日期，先看看開店幾小時還能赴約。點時數只會選好提醒，到了貨架再確認營業。','夥伴第二章的兩種選擇都增加 10 點好感。隔天翻開手帳，看看對方留下的便條。米菈的留燈湯要完成第二章並達到三顆心才能學。'],
+ ['成長手記與節慶評選','調藥、經營、探索、共感各自累積，滿兩點就能在對應頁面看到提示。手帳會記下妳的專長和稱號。','節慶當天從手帳或貨架參加評選，選定後會收到鎮民的評語和紀念章。每場只能選一次，不花材料和時間。','完成一整年後，下一段旅程可以帶上書籤。稱號和最早發現的香調會留在書籤上。'],
  ['街坊的每日活動','麵包店每天兩份委託選一份，交一瓶藥換兩份材料，不動用預留的藥。研究所轉星盤可得星砂，藥舖答對可得星露，答錯不耗材料。每項每天一次，各花 1 小時。'],
  ['最後一封信','還清後可和完成三章支線的夥伴一起拆信。想邀大家一起登船，再確認小壯、嶼禾、蒔婆婆的故事都已完成，交過至少八張月單，也點亮了引航星燈。']
  ];
@@ -194,7 +203,7 @@ function gathering(s,f){
 function notice(s){
  const k=s.trend,m=month(s);
  const next=routes.flat().filter(step=>step[0]===m+1).map(step=>step[1]).join('〉〈');
- return marketNote(s)+festivalCard(s)+row(tile(k,64,true),recipes[k][0]+'　售價 × 1.2',recipes[k][6]+'。本月上架後客人優先選購，目前每瓶 '+priceOf(s,k)+' 幣。',btn('煉藥','lab','green'))+
+ return fairEntry(s)+marketNote(s)+festivalCard(s)+row(tile(k,64,true),recipes[k][0]+'　售價 × 1.2',recipes[k][6]+'。本月上架後客人優先選購，目前每瓶 '+priceOf(s,k)+' 幣。',btn('煉藥','lab','green'))+
  '<h3>霧汐鎮消息</h3><p>'+townNotes[m-1]+'</p>'+
  (next?'<div class="box">下月故事預告　〈'+next+'〉</div>':'')+
  btn('前往貨架','shop','full');
@@ -212,12 +221,13 @@ function closeOfDay(s){
  ${d.wild?.length?'<small>❧ 採集　'+d.wild.join('、')+'</small>':''}
  ${d.finalBrew?'<small>'+d.finalBrew+'</small>':''}
  ${d.rush?'<small>'+d.rush+'</small>':''}
- <span class="verdict">${portrait(3,'record')}<span>${catReport(d)}</span></span>
+ ${growthDusk(s)}<span class="verdict">${portrait(3,'record')}<span>${supper(s)&&s.turn%3===0?supper(s):catReport(d)}</span></span>
  <small>${s.turn===yearDays?'拆開最後一封信':s.turn===afterFebruary&&!s.anlin?'2 月 12 日　✦　門外多了一雙腳印':'繼續遊戲・'+month(s)+' 月 '+day(s)+' 日 9:00'}　▸</small></button></div>`;
 }
 function cover(){
  return `<div class="cover"><h1>月光藥房</h1><div class="subtitle serif">霧汐鎮的第十三盞燈</div>
- <div class="flex">${resume?btn('繼續遊戲','resume','gold'):''}${btn('開始新旅程',resume?'confirm':'new',resume?'':'gold')}</div></div>
+ <div class="flex">${resume?btn('繼續遊戲','resume','gold'):''}${btn('開始新旅程',resume?'confirm':'new',resume?'':'gold')}</div>
+ ${btn('✦ 選段試玩　›','samples','demoButton')}</div>
  <header>${styleButton()}${sound()}</header>`;
 }
 function home(s){
@@ -226,13 +236,13 @@ function home(s){
  const note=s.filled?'本月已交單':recipes[index][0]+' × 1';
  const hint=s.turn===0&&s.hour===9?'先煉一鍋晴橙露吧。':s.turn===83?'今天 21:00 結算借款。':s.hour>20?'今天可以提早休息了。':'';
  const hot=festival(s)?.k??s.trend,r=s.rush;
- return `${decorLayer(s)}${catHome(s)}${knockButton(s)}<button class="houseEdit" data-cmd="decor">${decorIcon(4)}裝潢</button><header><div class="badge"><div class="date serif">${month(s)} 月 ${day(s)} 日　${localClock(s.hour)}</div>
- <small>澄露 Lv.${level(s)}　剩 ${21-s.hour} 小時</small><button class="weatherLink" data-cmd="fields">${skyLabel(s)}　›</button></div>
+ return `${decorLayer(s)}${catHome(s)}${knockButton(s)}<button class="houseEdit" data-cmd="decor">${decorIcon(4)}裝潢</button><header><div class="badge"><button class="planClock" data-cmd="plan"><div class="date serif">${month(s)} 月 ${day(s)} 日　${localClock(s.hour)}</div>
+ <small>Lv.${level(s)} ・ 剩 ${21-s.hour}h　${planTag(s)} ›</small></button><button class="weatherLink" data-cmd="fields">${skyLabel(s)}　›</button></div>
  <div class="nav">${btn('✦ '+money(s.cash)+' 幣<br><small>待還 '+money(loan(s)-s.paid)+'<br>評價 ★ '+s.reputation+'</small>','ledger','badge')}${sound()}</div></header>
  <div class="notices">${btn('<div class="flex">'+tile(r?r.k:index,32,true)+'<div><small>'+(r?(r.accepted?'已接大單':'✉ 大型委託'):'本月訂單')+'</small><br>'+(r?(Math.floor(r.due/24)===s.turn?clock(r.due%24)+' 截止':recipes[r.k][0]+' × '+r.qty):note)+'</div></div>','order',r?'note urgent':'note')}
  ${btn('<div class="flex">'+tile(hot,32,true)+'<div><small>'+(festival(s)?.title||'市集公告')+'</small><br>'+recipes[hot][0]+(festival(s)?' +3':' ×1.2')+'</div></div>','notice','note trend')}</div>
  ${message||hint||!saved?'<div class="toast" role="status">'+(message?chipify(message):hint)+(saved?'':'　此處無法自動存檔')+'</div>':''}
- <footer>${[['煉藥','lab',7,'2 小時'],['開店','shop',0,'1–4 小時'],['外出','map',6,'逛城鎮'],['讀書','study',5,'2 小時'],['手帳','book',8,actors.some((_,i)=>appointment(s,i)?.ok)?'✦ 赴約':'查看'],['休息','rest',null,'提早打烊']].map(([title,id,i,time])=>btn((i===null?'<span class="moonRest">☾</span>':tile(i,42))+'<span>'+title+'<small>'+time+'</small></span>',id,'',id==='study'&&!fits(s,2)||id==='map'&&!fits(s,1))).join('')}</footer>`;
+ <footer>${[['煉藥','lab',7,'2 小時'],['開店','shop',0,'1–4 小時'],['外出','map',6,'逛城鎮'],['讀書','study',5,'2 小時'],['手帳','book',8,canSign(s)?'✉ 待簽名':s.letterDay&&Object.values(s.letterDay).includes(s.turn-1)?'✉ 新便條':actors.some((_,i)=>appointment(s,i)?.ok)?'✦ 赴約':'查看'],['休息','rest',null,'提早打烊']].map(([title,id,i,time])=>btn((i===null?'<span class="moonRest">☾</span>':tile(i,42))+'<span>'+title+'<small>'+time+'</small></span>',id,'',id==='study'&&!fits(s,2)||id==='map'&&!fits(s,1))).join('')}</footer>`;
 }
 function row(icon,title,info,button=''){
  return `<div class="row">${icon}<div class="grow"><b>${title}</b><small>${info}</small></div>${button}</div>`;
@@ -299,7 +309,7 @@ function bottleEntry(s,i){
  const fans=people.filter((_,k)=>favorite[k].includes(i)).map(p=>p.name);
  return '<div class="folio"><div class="bottleHeading"><small>№ '+plate(i)+'　·　Lv.'+min+'</small><h3>'+name+'</h3><span>'+use+'</span></div>'+
  '<div class="duo">'+[true,false].map(paint=>'<figure>'+bottleArt(i,paint)+'<figcaption>'+(paint?'手繪':'像素')+'</figcaption></figure>').join('')+'</div>'+
- '<p class="bottleStory">'+bottleStories[i]+'</p>'+
+ '<p class="bottleStory">'+bottleStories[i]+'</p>'+(i===15&&signatureOf(s)?'<div class="autograph">'+signatureOf(s)+'</div>':'')+
  '<div class="details"><b>配方</b>　'+needs.map(k=>ingredients[k][0]).join('、')+'<br><b>原價</b>　'+(i===8?'劇情物品，無法販售':retail(i)+' 幣／瓶')+
  (fans.length?'<br><b>喜愛</b>　'+fans.join('、'):'')+
  '<small>'+date+(date?'　':'')+'成功煉製 '+s.made[i]+' 次</small>'+handRecord(s,i)+'</div></div>'+
@@ -340,7 +350,7 @@ function sources(s,i){
  btn('回煉藥鍋','lab','full');
 }
 function lab(s){
- return routineEntry(s)+albumButton(s)+(s.infusion?'<p class="box">'+s.infusion+'花草露・下次有失敗風險時必成</p>':'')+
+ return planReminder(s,2)+routineEntry(s)+albumButton(s)+(s.infusion?'<p class="box">'+s.infusion+'花草露・下次有失敗風險時必成</p>':'')+
  '<div class="brewIntro"><div><b>每鍋 2 小時 ・ '+amount(s,0)+' 瓶</b><small>✦ 隱藏香調 '+aromaCount(s)+'/'+handNotes.filter(Boolean).length+'　星露 × '+s.dew+
  (s.ember?'　餘燼炭 × '+s.ember:'')+'</small></div>'+btn('材料袋','bag')+'</div>'+
  (s.kelp?kelpRow(s):'')+
@@ -358,13 +368,13 @@ function shop(s){
  const hold=!s.filled&&s.stock[order(s)]>heldForRush(s,order(s)),f=festival(s);
 
  const delta=reputationChange[s.price];
- return (f?'<div class="box">✦ '+f.title+'　額外售出 '+recipes[f.k][0]+' × '+festivalSales(s)+'（上限 3 瓶，需上架）</div>':'')+
+ return fairEntry(s)+planReminder(s,0)+(f?'<div class="box">✦ '+f.title+'　額外售出 '+recipes[f.k][0]+' × '+festivalSales(s)+'（上限 3 瓶，需上架）</div>':'')+
  (s.rush?btn('大型委託・'+recipes[s.rush.k][0]+' × '+s.rush.qty+(s.rush.accepted?'　已預留 '+heldForRush(s,s.rush.k)+' 瓶':'　查看'),'order','full'):'')+
  '<b>店舖評價　★ '+s.reputation+'</b>'+priceChoices(s)+
  '<div class="priceStats" aria-live="polite">'+
   [['★','每小時評價',(delta>0?'+':'')+delta+'/h'],['👥','每小時來客',visitors(s).toFixed(2)+'/h'],['🤝','成交率',odds(s)+'%'],['🧪','可售',stockCount(s)+' 瓶']].map(([icon,label,n])=>'<span title="'+label+'"><i aria-hidden="true">'+icon+'</i><span class="forSpeech">'+label+'</span>'+n+'</span>').join('')+'</div>'+
  '<div class="peakInfo"><span>13–17 點人最多</span><span>✦ '+recipes[s.trend][0]+' ×1.2'+(loyalCount(s)?'　熟客 +1':'')+'</span></div>'+
- '<div class="hoursGrid">'+[1,2,3,4].map(h=>btn('營業 '+h+' 小時<br><small>'+(fits(s,h)?'到 '+clock(s.hour+h):'時間不足')+'</small>','sell '+h,'green',!stockCount(s)||!fits(s,h))).join('')+'</div>'+
+ '<div class="hoursGrid">'+[1,2,3,4].map(h=>btn('營業 '+h+' 小時<br><small>'+(fits(s,h)?'到 '+clock(s.hour+h):'時間不足')+(fits(s,h)&&planRisk(s,h)?'<br>'+planRisk(s,h):'')+'</small>','sell '+h,'green'+(planRisk(s,h)?' planWarning':'')+(currentPin(s)!=null&&s.plan.suggest===s.hour+h?' planSelected':''),!stockCount(s)||!fits(s,h))).join('')+'</div>'+
  (hold?btn('已保留 '+recipes[order(s)][0]+' × 1　交付訂單','order','full'):'')+
  (s.stock.some(Boolean)?s.stock.map((n,i)=>n&&i!==8?row(tile(i,48,true),(i===s.trend?'✦ ':'')+recipes[i][0]+' × '+n,priceOf(s,i)+' 幣／瓶'+demandLabel(s,i)+(glutFactor(s,i)<.95?'・市場供應充足':'')+(reserved(s,i)?'　已預留 '+reserved(s,i)+' 瓶':''),btn(s.shelf[i]?'已上架 ✓':'上架','shelf '+i,s.shelf[i]?'active':'')):'').join(''):'<p class="box">貨架空了，先去煉一鍋吧。</p>')+
  btn('前往煉藥鍋','lab','full');
@@ -385,7 +395,7 @@ function orderPage(s){
 }
 function ledger(s){
  const available=loan(s)-s.paid;
- return (s.lastDay?'<div class="box">'+recap(s)+'</div>':'')+
+ return catLedger(s)+(s.lastDay?'<div class="box">'+recap(s)+'</div>':'')+
  (s.legacy?'<small>舊版庫存星燈已按原價折算 '+money(s.legacy)+' 幣，計入收入。</small>':'')+
  (s.credit?'<p class="box">舊存檔沿用已付款項，44,000 幣借款已依過去月份折抵 '+money(s.credit)+' 幣。</p>':'')+
  '<h3>白帆燈塔修繕借據</h3>已還 '+money(s.paid)+' ／ '+money(loan(s))+' 幣<meter min="0" max="'+loan(s)+'" value="'+s.paid+'"></meter>'+
@@ -395,22 +405,27 @@ function ledger(s){
 }
 let readingRoute=0;
 function book(s){
- return fieldBtn(s)+btn('✦ 同行的人　・　支線赴約與重讀','paths','full green meetBook')+albumButton(s)+anlinJournal(s)+'<div class="journalNav">'+[['材料袋','bag'],['帳本','ledger'],['市集公告','notice'],['故事回顧','story'],['風景明信片','postcards'],['玩法','help']].map(([n,c])=>btn(n,c)).join('')+'</div>'+
+ return tryAgain(s)+fairEntry(s)+mailEntry(s)+growthButton(s)+btn('今日行程　・　試排開店與赴約','plan','full')+fieldBtn(s)+btn('✦ 同行的人　・　支線赴約與重讀','paths','full green meetBook')+albumButton(s)+anlinJournal(s)+'<div class="journalNav">'+[['材料袋','bag'],['帳本','ledger'],['市集公告','notice'],['故事回顧','story'],['風景明信片','postcards'],['玩法','help']].map(([n,c])=>btn(n,c)).join('')+'</div>'+
  row(tile(0,62),'澄露　Lv.'+level(s)+'　經驗 '+s.xp,'調藥 '+s.skill+'/5　待客 '+s.charm+'/5<br>月單 '+s.orders+'/12　大型委託 '+s.completed+' 張')+
  '<details class="journal"><summary>夥伴與喜好　'+actors.length+' 位</summary>'+actors.map((k,i)=>row(portrait(k,'record'),people[k].name+'　'+heartBar(s,k)+'　'+s.affinity[k]+' 點','喜歡'+favorite[k].map(j=>recipes[j][0]).join('、')+(s.gifted[k]===month(s)?'・已送禮':'')+'<br>'+schedule(k),k===fisher?btn('人物誌','fisher'):btn('支線','paths'))).join('')+'</details>'+
  (s.made[8]?row(tile(8,50,true),'引航星燈','已點亮，留給小滿號。'):'')+
- '<details class="journal"><summary>節慶紀念品　'+s.keepsakes.length+' / 4</summary>'+calendar(s)+'</details>'+
+ oldPage(s)+fairMementos(s)+'<details class="journal"><summary>節慶紀念品　'+s.keepsakes.length+' / 4</summary>'+calendar(s)+'</details>'+
 
- '<details class="journal"><summary>結局收藏　'+archive.length+' / '+endings.length+'</summary><p>'+endings.map(([title],i)=>archive.includes(i)?title:'？').join('　')+'</p><small>清償後可選擇拆信的夥伴。隱藏條件見「玩法」。</small></details><div class="journalNav options">'+styleButton()+btn('回標題','title')+'</div><small>'+(saved?'進度已存到這個瀏覽器。':'瀏覽器無法儲存進度。')+'</small>';
+ '<details class="journal"><summary>結局收藏　'+archive.length+' / '+endings.length+'</summary><p>'+endings.map(([title],i)=>archive.includes(i)?title:'？').join('　')+'</p><small>清償後可選擇拆信的夥伴。隱藏條件見「玩法」。</small></details><div class="journalNav options">'+styleButton()+btn('回標題','title')+'</div><small>'+(s.excerpt?'選段試玩不會寫入旅程存檔。':saved?'進度已存到這個瀏覽器。':'瀏覽器無法儲存進度。')+'</small>';
 }
 function contents(s){
  switch(panel){
+  case 'growth':return ['澄露的成長手記',growthPage(s)];
+  case 'plan':return ['今日行程',openPlan(s)+tryAgain(s)];
+  case 'letters':return ['窗邊的便條',mailPage(s)+tryAgain(s)];
+  case 'samples':return ['選段試玩',sampleShelf()];
+  case 'review':return ['節慶評選',fairPage(s)+tryAgain(s)];
   case 'fields':return ['四季採集簿',fieldBook(s)];
   case 'venue':return [venueTitles[s.trip.place],venue(s)];
   case 'result':return [places[s.trip.place],fieldResult(s,message)+btn('知道了','close','green full')];
   case 'album':return ['藥水圖鑑',album(s)];
   case 'bottle':return ['藥水圖鑑',bottleEntry(s,bottlePage)];
-  case 'confirm':return ['開始新旅程','<p>這會重設本輪進度和藥水圖鑑，已收集的結局會保留。</p>'+btn('確定重新開始','new','full green')];
+  case 'confirm':return ['開始新旅程','<p>這會重設本輪進度和藥水圖鑑，已收集的結局會保留。</p>'+(bookmark?btn('帶上「'+escapeText(bookmark.title)+'」的書籤重來','inherit','full green')+'<small>保留上次的稱號紀念與一則香調線索。金幣、好感和能力重新累積。</small>':'')+btn('從頭開始','new','full')];
   case 'knock':return knockPage(s);
 
   case 'routine':return ['備貨開店',routinePage(s)];
@@ -441,8 +456,8 @@ function contents(s){
 }
 function finale(s){
  const body=s.ending===null?'<small>'+chipify(message)+'<br>'+recap(s)+'</small><h2>'+(s.paid===loan(s)?'借據已清償':'還差 '+money(loan(s)-s.paid)+' 幣')+'</h2><p>小滿號的信，靜靜躺在櫃檯上。</p>'+choices(s).map(i=>btn(['打開信封','自己拆信','和小壯一起','和嶼禾一起','和蒔婆婆一起','邀大家一起登船','和菲菲一起','和洛恩一起','和米菈一起','和諾亞一起','和阿湛一起'][i],'finish '+i,'full gold')).join(''):
- '<small>旅程結束　✦　結局收藏 '+archive.length+' / '+endings.length+'</small><h2>'+endings[s.ending][0]+'</h2><details class="endingLog"><summary>重讀最後一封信</summary>'+s.history.filter(r=>r[1]===endings[s.ending][0]).map(memoryCard).join('')+'</details><small>已還 '+money(s.paid)+' 幣　交單 '+s.orders+' 張　Lv.'+level(s)+'</small>'+btn('回到標題','title','gold full');
- return '<div class="shade"><section class="final badge">'+tile(8,95)+body+albumButton(s)+'</section></div>';
+ '<small>'+(s.excerpt?'選段試玩　✦　結局預覽':'旅程結束　✦　結局收藏 '+archive.length+' / '+endings.length)+'</small><h2>'+endings[s.ending][0]+'</h2>'+growthFinale(s)+'<details class="endingLog"><summary>重讀最後一封信</summary>'+s.history.filter(r=>r[1]===endings[s.ending][0]).map(memoryCard).join('')+'</details><small>已還 '+money(s.paid)+' 幣　交單 '+s.orders+' 張　Lv.'+level(s)+'</small>'+(s.excerpt?'':btn('回到標題','title','gold full'));
+ return '<div class="shade"><section class="final badge">'+tile(8,95)+body+tryAgain(s)+albumButton(s)+'</section></div>';
 }
 let brewing=false;
 
@@ -500,14 +515,14 @@ function render(){
  let html=!s?cover():s.closing&&!lateFair(s)?closeOfDay(s):panel==='map'||panel==='mist'||area?walkPage(s,panel==='mist',area):s.trip?outing(s):panel==='directory'?townPage(s):s.queue.length?dialog(s):s.turn===yearDays?finale(s):home(s);
  if(panel&&!['map','directory','mist'].includes(panel)){
   const [title,body]=contents(s);
-  html='<div inert>'+html+'</div><div class="shade" id="backdrop"><section role="dialog" aria-label="'+title+'" class="panel"><div class="line"><h2>'+title+'</h2>'+btn('×','close','close')+'</div>'+body+'</section></div>';
+  html='<div inert>'+html+'</div><div class="shade" id="backdrop"><section role="dialog" aria-label="'+title+'" class="panel"><div class="line"><h2>'+title+'</h2>'+btn('×','close','close')+'</div>'+growthHint(s,panel)+body+'</section></div>';
  }
  app.innerHTML=html;
  if(panel==='map'||panel==='mist'||area)mountWalk(s,panel==='mist',area);
  if(panel==='craft')updateCraft(s);
  // Fetch just the next illustration while the player reads the current line.
  if(!panel&&s?.queue.length>1){
-  const next=s.queue.slice(1,6).map(pictureFor).find(id=>Object.hasOwn(illustrations,id));
+  const next=s.queue.slice(1,6).map(pictureFor).find(id=>Object.prototype.hasOwnProperty.call(illustrations,id));
  if(next&&next!==pictureFor(s.queue[0]))new Image().src=story12Atlas[next]?atlasUrl(story12Atlas[next].sheet):cgUrl(next);
  }
 }
@@ -524,14 +539,14 @@ function command(cmd){
  const prev=panel;
  if(s?.trip?.receipt&&key!=='gather')delete s.trip.receipt;
  panel='';
- if(!catCommand(s,key,arg)&&!decorCommand(s,key,arg)&&!knockCommand(s,key,arg)&&!routineCommand(s,key,arg,prev)&&!boatCommand(s,key,arg))switch(key){
+ if(!diaryCommand(s,key,arg,prev)&&!catCommand(s,key,arg)&&!decorCommand(s,key,arg)&&!knockCommand(s,key,arg)&&!routineCommand(s,key,arg,prev)&&!boatCommand(s,key,arg))switch(key){
   case 'album':
    if(prev!=='bottle')albumFrom=prev==='lab'?'lab':s.turn===yearDays?'close':'book';
    panel='album';break;
   case 'bottle':
    if(discovered(s,i)){bottlePage=i;panel='bottle'}else panel='album';
    break;
-  case 'new':game=start();message='';break;
+  case 'new':game=beginYear(false);message='';break;
   case 'title':game=null;break;
   case 'resume':
    game=resume;message='';
@@ -603,7 +618,7 @@ function command(cmd){
   }
   case 'finish':
    finish(s,i);
-   if(!archive.includes(i))archive.push(i);
+   if(!s.excerpt&&s.ending===i){if(!archive.includes(i))archive.push(i);leaveBookmark(s)}
    break;
   case 'source':wanted=i;panel='source';break;
   case 'buy':
@@ -682,12 +697,20 @@ function command(cmd){
  }
  
  if(game){
+  // Keep an invitation or a fresh note within reach, even after closing.
+  if(!panel&&!game.trip&&!game.queue.length&&!game.closing&&game.turn<yearDays){
+   if(['next','dismiss'].includes(key)&&game.letterDay&&Object.values(game.letterDay).includes(game.turn-1)&&game.mailSeen!==game.turn){
+    game.mailSeen=game.turn;panel='letters';
+   }else if(key==='sell'&&currentPin(game)!=null){panel='plan'}
+  }
   game.inTown=panel==='map'||panel==='directory';
   if(prev==='map'&&key==='close')delete game.streetPos;
  }
  ping(72,.25,.025);
- save();
- if(message&&(key==='brew'||key==='sell')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ // Browsing the title screen or returning from an excerpt must not
+ // rewrite a full journey, even if it came from an earlier version.
+ if(game||key==='style')save();
+ if(!panel&&message&&(key==='brew'||key==='sell')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   if(key==='brew'){brewEffect(i);return}
   if(sale.sold!=null){sellEffect(sale);return}
  }

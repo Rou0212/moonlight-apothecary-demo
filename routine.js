@@ -62,7 +62,7 @@ function routinePage(s){
   '<div><span>'+clock(from)+'　開店</span><span>'+name+' '+chosen+' 幣／瓶</span></div>'+
   '<small>'+(s.shelf[i]?'沿用貨架':'加上架 '+name)+'・'+(price===1?'全店原價':price===2?'全店加價':'全店優惠')+'・'+clock(end)+' 結束</small></div>'+
   (due&&s.rush.accepted?'<small class="routineAlert">大型委託 '+clock(s.rush.due%24)+' 到期，將依庫存結算</small>':'')+
-  '<div class="routineFoot">'+btn('取消','lab')+
+  planReminder(s,hours+pots*2)+'<div class="routineFoot">'+btn('取消','lab')+
   (failed==='材料不足'?btn('找材料','source '+i,'green'):failed.startsWith('委託')?btn('查看委託','order','green'):
    btn(failed||'開始 ・ 共 '+(hours+pots*2)+' 小時','rtGo','green',!!failed))+'</div>'+
   '<small class="routineHint">遇到劇情會暫停，訂單保留不出售。</small></section>';

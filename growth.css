@@ -1,0 +1,31 @@
+.panel .growthLink{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:10px 12px;background:#423656;color:#fff3cc;border-color:#b7915c;margin:0 0 10px;letter-spacing:.01em}
+.growthLink span:last-child{font-size:13px;color:#ffe19c}
+.growthBook{display:grid;gap:10px}
+.growthHead,.growthClue{background:#f1e7d8;color:#493750;border-radius:12px;padding:10px 12px;font-size:14px}
+.growthHead{display:flex;align-items:center;gap:12px}
+.growthHead .record{flex:none;width:52px}
+.growthHead b{font:700 20px/1.5 "PMingLiU",serif}
+.growthClue{margin:0 0 11px}
+.growthClue b{color:#6b3d66;margin-right:4px;white-space:nowrap}
+.growthTrack{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border-bottom:1px dashed #c6a878;padding:5px 0 12px}
+.growthLabel{display:flex;align-items:baseline;justify-content:space-between;gap:5px;font-size:16px;color:#245351}
+.growthLabel span{font-variant-numeric:tabular-nums;font-size:14px}
+.growthTrack progress{display:block;height:7px;width:100%;margin:5px 0;accent-color:#216461;border:0;overflow:hidden;border-radius:6px;background:#e8d8b9}
+.growthTrack progress::-webkit-progress-bar{background:#e8d8b9}
+.growthTrack progress::-webkit-progress-value{background:#216461}
+.growthTrack progress::-moz-progress-bar{background:#216461}
+.growthTrack small{display:block;font-size:13px;letter-spacing:0}
+.growthTrack button{min-height:48px;font-size:14px;letter-spacing:.01em}
+.growthTrack button small{color:inherit;font-weight:400}
+.growthEnd{margin:12px 0 0;padding:12px 0;border-block:1px dashed #fbd69f75;font-size:15px;line-height:1.75;text-align:left}
+.growthEnd b{display:block;margin-bottom:5px;color:#ffe19c}
+@media(max-width:380px){.growthTrack{grid-template-columns:minmax(0,1fr) auto;gap:8px}.growthTrack>.tile{display:none}.growthHead .record{width:40px}.growthLink span{font-size:14px}.growthHead{gap:8px}}
+.panel .fairLink{color:#663b25;background:#fae0a9;border-color:#c59049;margin:0 0 10px}
+.fairChoices{display:grid;gap:10px;margin:14px 0 10px}
+.panel .fairChoices button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;text-align:left}
+.fairChoices small{color:#216461;white-space:nowrap;font-size:13px}
+.fairMemo{margin:6px 0 12px;padding:12px 0;border-bottom:1px dashed #cba677}
+.fairMemo>div{display:flex;align-items:center;gap:12px}
+.fairMemo .record{flex:none}.fairMemo small{display:block;color:#6a4455}
+.fairMemo b{color:#245351}
+.fairMemo p{font-size:15px;line-height:1.65;margin:7px 0 3px}

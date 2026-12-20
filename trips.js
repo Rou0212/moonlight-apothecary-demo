@@ -223,9 +223,16 @@ function personButton(s,k,idx,scene){
  <span class="avatar" aria-hidden="true">${pose.art}</span>
  <span class="nametag">${star?'✦ ':''}${n}${short?' <small title="'+tip+'">差 '+short+' ♥</small>':''}</span></button>`;
 }
+function lessonOffer(s,k){
+ if(k===4&&!s.taught[k]&&hearts(s,k)>=3&&s.bonds[5]<2){
+  const invitation=s.bonds[5]?'七月起，傍晚來螢草林陪我試一鍋。':'三月起，上午來螢草林找我比一場吧。';
+  return '<small class="choiceNote">✦ 焦黑的殘頁　「'+invitation+'」</small>';
+ }
+ return lessonReady(s,k)?btn('✦ 學習'+recipes[lessonId(k)][0],'learn','gold'):'';
+}
 function conversationActions(s,k,topic){
  const decision=pendingReply(s);
- if(decision)return '<div class="choiceNote">'+(s.trip.scripted&&s.trip.decision===1?'✦ 這次的選擇會影響第三章':'想怎麼回答？')+'</div>'+
+ if(decision)return '<div class="choiceNote">'+(s.trip.scripted&&s.trip.decision===1?'✦ 對方會記得妳的回答，第三章也會跟著改變。':'想怎麼回答？')+'</div>'+
   decision.map(({label,bill,gain,extra},j)=>{
    const late=!fits(s,1+extra);
    return btn(label+'<small>♥ +'+gain+(bill?'　💰 −'+bill:'')+(extra?'　🕐 +'+extra+'h':'')+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
@@ -239,7 +246,7 @@ function conversationActions(s,k,topic){
  if(chat.gift||topic||chat.lesson)return btn('繼續聊','ask -1')+quit;
  const topics=[...(k===fisher&&s.catchDay!==s.turn?[0]:[]),...dailyTopics(s,k)].map(j=>{
   return btn(people[k].topics[j][0]+' · 15 分','ask '+j,'',!talkReady(s,k,j));
- }).join('')+(chatsToday(s,k)>=2?'<small>今天聊過兩個話題了，明天再來吧。</small>':'')+(lessonReady(s,k)?btn('✦ 學習'+recipes[lessonId(k)][0],'learn','gold'):'');
+ }).join('')+(chatsToday(s,k)>=2?'<small>今天聊過兩個話題了，明天再來吧。</small>':'')+lessonOffer(s,k);
  if(s.affinity[k]>=100||s.gifted[k]===month(s))return topics+btn(s.affinity[k]>=100?'好感已滿':'本月已送禮','give','give',true)+quit;
  const gifts=favorite[k].map(i=>{
   const ready=giftReady(s,k,i);

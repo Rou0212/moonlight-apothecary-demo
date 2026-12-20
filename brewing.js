@@ -129,7 +129,9 @@ function updateCraft(s,step=-1){
    button.setAttribute('aria-pressed',String(pressed));
   }
  });
- bench.querySelector('.brewHint').textContent=craftHint(s,i,mix,guide);
+ const knock=milaChime(s,i)&&mix[2]===handTargets(s,i)[2];
+ if(knock&&step===2){ping(86,.24,.08);ping(93,.23,.055,.13)}
+ bench.querySelector('.brewHint').textContent=(knock?'♪ 米菈輕敲鍋沿。':'')+craftHint(s,i,mix,guide);
  const prompt=bench.querySelector('.craftHintBtn');
  prompt.textContent=guide?'收起':'提示';prompt.setAttribute('aria-pressed',String(guide));
  const stars=bench.querySelector('.potQuality');

@@ -162,10 +162,11 @@ function advance(s,h,random=Math.random){
  s.glut=s.glut.map(n=>n*.7);
  s.today=daily(s.reputation);
  s.closing=true;s.turn++;
- if(s.turn===yearDays){pay(s,loan(s));return}
+ if(s.turn===yearDays){morningMail(s);pay(s,loan(s));return}
  s.hour=9;
  if(s.turn%7===0)arrive(s,random);
  if(festival(s)&&!festival(s).night)openFair(s);
+ morningMail(s);
 }
 const baseRate=(s,i)=>Math.min(100,recipes[i][2]+(level(s)-recipes[i][1])*4+s.skill*2);
 const rate=(s,i)=>s.infusion?100:baseRate(s,i);
@@ -318,7 +319,7 @@ const teachers=[3,0,5,1,2,7,4,6],personalGifts=[2,1,4,0,3,4,7,5];
 const recipeKnown=(s,i)=>i<9||Boolean(s.taught[teachers[i-9]]);
 const recipeReady=(s,i)=>recipeKnown(s,i)&&level(s)>=recipes[i][1];
 const lessonId=k=>9+teachers.indexOf(k);
-const lessonReady=(s,k)=>hearts(s,k)>=3&&!s.taught[k];
+const lessonReady=(s,k)=>hearts(s,k)>=3&&!s.taught[k]&&(k!==4||s.bonds[5]>=2);
 function learnRecipe(s,k){
  if(!s.trip||s.queue.length||!present(s,s.trip.place).includes(k)||!lessonReady(s,k))return;
  s.taught[k]=true;s.bag[personalGifts[k]]++;return lessonId(k);
@@ -568,6 +569,7 @@ function finish(s,i){
  for(const detail of details)event(s,9,title,detail);
  if(s.sailing===3)event(s,9,title,fleetLetter);
  const route=endingIds.indexOf(i);
+ if(i===8&&signatureOf(s))event(s,10,title,'[笑]還記得這個記號嗎？「'+signatureOf(s)+'」。從那年秋天起，我再也沒換過標籤。');
  if(route>=0&&echo(s,route))event(s,faces[actors[route]],title,echo(s,route));
  event(s,face,title,after);
 }

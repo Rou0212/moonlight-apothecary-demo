@@ -4,7 +4,8 @@ const narrator=12,child=13;
 names[narrator]='旁白';names[child]='小女孩';
 const routeTitles=['紅線的另一頭','數燈的人','留給春天的根','多烤的那一份','有地址的旅人','月與紫羅蘭','量不到的那顆星','藍繩子的網'];
 const option=(label,text,gain=10,extra=0,bill=0)=>({label,text,gain,extra,bill});
-const gentle=(label,text)=>option(label,text,5);
+// Answers carry the same friendship weight. Time and money are explicit exceptions.
+const gentle=(label,text)=>option(label,text,10);
 const fork=(s,i,a,b,legacy='')=>[a,b][s.paths?.[i]?.[1]]??legacy;
 const routes=[
 [
@@ -230,9 +231,10 @@ ${fork(s,4,'那是我坐在租來的桌邊，寄出的第一封信。寄件欄�
 原來答案這麼簡單。妳早就知道了，對吧？
 [笑]謝謝妳沒說。這一頁，終於是我自己寫完的。`,10,2)]],
  [10,'並排的兩個名字',2,0,s=>`*林間試藥會上，鎮民在每瓶藥前放一顆小石頭投票。
-${fork(s,5,'*一大早，米菈就拉著澄露來到會場。\n這回，妳要跟我站同一邊。','*米菈舉起一條銀色緞帶。\n「留燈湯」得了第二名。第一名嘛，我決定一定要是兩個人做的。')}
+${fork(s,5,'*一大早，米菈就拉著澄露來到會場。\n這回，妳要跟我站同一邊。','*米菈舉起一條銀色緞帶。\n上回的個人賽，「留燈湯」得了第二名。今天的雙人賽，我想跟妳一起贏。')}
+${signatureOf(s)?'*瓶身上印著七月那行字。「'+signatureOf(s)+'」。旁邊是米菈偷偷畫上的一顆星。':'*她摸了摸瓶頸。標籤還空著。'}
 *[圖:ribbon]票數揭曉。米菈接過第一名的緞帶，轉身快步走到澄露面前，臉頰紅紅的。
-今天的試藥會，大家都投給這瓶沒有署名的藥。
+今天的試藥會，大家都投給我們合做的這瓶藥。
 @[驚]一半薄荷梗，一半橘子皮。這是我們那天剩下的材料！
 [氣]那天我氣得要命，偷偷把剩下的混在一起放著。昨天拿出來一聞，竟然變好喝了。
 [羞]我原本只想證明自己的藥舖比妳厲害。結果最好喝的一瓶，我一個人做不出來。
@@ -396,11 +398,16 @@ function reply(s,j){
  s.history.push([9,title,label]);
  let bonus='';
  if(decision===1){
+  leaveLetter(s,i);
   if(i===0)bonus=scripted&&j===1?'・紙捲隨潮漂走':'・收藏一截紅線';
   else if(i===7){s.kelp++;bonus='・潮眠藻 × 1'}
   else {const item=[0,0,3,4,5,1,7][i];s.bag[item]+=2;bonus='・'+ingredients[item][0]+' × 2'}
  }
  if(i===2&&decision===0)bonus='・採集薄荷多 1 份';
+ if(scripted&&i===5&&decision===1&&lessonReady(s,actor)){
+  s.taught[actor]=true;s.bag[personalGifts[actor]]++;
+  bonus+='・學會留燈湯・'+ingredients[personalGifts[actor]][0]+' × 1';
+ }
  linesFor(s,actor,title,text);
  const after=routes[i][decision][6];
  if(scripted&&after)linesFor(s,actor,title,after);
@@ -423,7 +430,7 @@ function echo(s,i){
  ['碼頭的花開了，老遠就看得見一條藍色的路。','小姑娘又來了。今天，她給「別走」澆了三回水。'],
  ['要是看見橘子皮做的船頭，替我跟它說聲早安。','烤箱邊那行字還在。岸上的這半份，妳跟我分。'],
  ['靠窗那張桌子我租下來了。第一篇故事，就寫妳家門口。','那張海藍色的信紙，我捨不得摺。'],
- ['妳一推門，我就想起那鍋湯。沸騰的時候，記得熄火。','第五鍋那一頁是我親手寫的。旁邊空了一行，留給妳。'],
+ ['妳一推門，我就想起那鍋湯。沸騰的時候，記得熄火。',signatureOf(s)?'第五鍋那一頁，我只寫了半頁。每次翻開來，總是先看妳寫的那一行。':'第五鍋那一頁是我親手寫的。旁邊空了一行，留給妳。'],
  ['最後那筆觀測數據，我把我們兩個的名字都寫上了。','我試過了。霧裡真的有另一顆鈴鐺。'],
  ['我練了好幾晚，總算把那盞燈打出來了。','新網最牢的地方，就是那圈藍繩。']
  ];
