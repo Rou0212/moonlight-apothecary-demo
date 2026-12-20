@@ -241,7 +241,7 @@ function conversationActions(s,k,topic){
    const late=!fits(s,1+extra);
    return btn(label+'<small>♥ +'+gain+(bill?'　🪙 −'+bill:'')+(extra?'　🕐 +'+extra+'h':'')+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
   }).join('');
- if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage gold" aria-label="繼續對話">繼續</button>';
+ if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage gold" aria-label="繼續對話">▸</button>';
  if(s.trip.invite)return btn('回藥房　'+clock(s.hour+travel[s.trip.place]),'next','gold');
  if(s.queue.length&&!shifts[phase(s.hour)][s.trip.place].includes(k))return btn('道別','next','gold');
  if(s.queue.length)return btn('繼續聊','follow','gold')+btn('結束對話','next');

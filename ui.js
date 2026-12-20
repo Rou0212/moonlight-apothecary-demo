@@ -82,7 +82,7 @@ function taleCard(s,text,pic,actions=''){
  const open=actions?'<section role="dialog" aria-label="'+title+'" class="'+style+' withReplies">':
   '<button class="'+style+'" data-cmd="next">';
  const end=actions?'</span><div class="answers">'+actions+'</div></section>':
-  '<i aria-hidden="true">繼續</i></span></button>';
+  '<i aria-hidden="true">▸</i></span></button>';
  const dateTag=title===anlinTales[0][0]?'<span class="anlinDate">2 月 12 日</span>':'';
  return '<div class="storyShade">'+open+'<span class="scenePrint">' +media+dateTag+'</span>'+
   '<span class="caption'+(portrait?' catVoice':'')+'">'+portrait+(speaker===narrator?'':'<b>'+names[speaker]+'</b>')+
@@ -320,7 +320,7 @@ function gathering(s,f){
  const confetti=Array.from({length:18},(_,j)=>'<i style="left:'+((j*37+2)%99)+'%;animation-delay:-'+(j*1.63)+'s"></i>').join('');
  return '<section class="gather season'+f.m+'">'+paintedView(s,festivalPaint[f.m])+'<div class="sprinkle" aria-hidden="true">'+confetti+'</div>'+
  '<div class="festTitle badge"><small>'+f.m+' 月 2 日　霧汐鎮</small><h2>'+title+'</h2><small>'+recipes[f.k][0]+'・開店加購最多 3 瓶</small></div>'+
- btn(expressiveFace(face,mood,108)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+step+' / '+f.lines.length+'</small><p>'+words+'</p>'+(step===f.lines.length?'<small>收到「'+f.token+'」</small>':'')+'</div><span>繼續</span>','next','dialog')+'</section>';
+ btn(expressiveFace(face,mood,108)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+step+' / '+f.lines.length+'</small><p>'+words+'</p>'+(step===f.lines.length?'<small>收到「'+f.token+'」</small>':'')+'</div><span aria-label="繼續">▸</span>','next','dialog')+'</section>';
 }
 function notice(s){
  const k=s.trend,m=month(s);
@@ -435,7 +435,7 @@ function dialog(s){
  if(f&&title===f.title)return gathering(s,f);
  const [mood,text]=readMood(line),pic=pictureFor(s.queue[0]),reward=s.queue[0][3];
  if(pic||face===narrator)return taleCard(s,text,pic);
- return btn(expressiveFace(face,mood,125)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+title+'</small><p>'+text+'</p>'+(reward?chipify(reward):'')+'</div><span>繼續</span>','next','dialog');
+ return btn(expressiveFace(face,mood,125)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+title+'</small><p>'+text+'</p>'+(reward?chipify(reward):'')+'</div><span aria-label="繼續">▸</span>','next','dialog');
 }
 function kelpRow(s){
  return row(kelpIcon,'潮眠藻 × '+s.kelp,'失敗時自動救回 1 鍋',btn('找阿湛','fisher'));
