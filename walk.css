@@ -1,0 +1,89 @@
+.roam{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#16344b;color:#fff4d2;user-select:none;touch-action:none;-webkit-touch-callout:none;--trim:#ffda8c;--midnight:#17233af5}
+.roam:before{content:"";position:absolute;inset:-3%;background:var(--land) center/cover;filter:blur(22px) brightness(.52)}
+.roam.inMist:before{background:#101c32}
+.walkCamera,.walkLand,.walkPins,.veil{position:absolute;inset:0}
+.walkCamera{overflow:hidden;cursor:crosshair}
+.roam,.walkCamera,main:has(.roam){overflow:clip}
+.walkLand{background:var(--land) center/100% 100%;will-change:transform;box-shadow:0 0 24px #12172dcc}
+.walkPins,.veil{width:100%;height:100%;pointer-events:none}
+.walkCamera:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 8vmin #08193255;pointer-events:none;background:linear-gradient(#0b1d3d52,transparent 17%,transparent 78%,#10193952)}
+.walkBar{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;position:absolute;left:16px;right:16px;top:max(14px,env(safe-area-inset-top));pointer-events:none}
+.walkTitle,.walkTools,.walkHint,.walkPop section{background:var(--midnight);box-shadow:0 3px 12px #10162b50,inset 0 0 0 3px #313858;border:1px solid var(--trim);border-radius:16px}
+.walkTitle{display:flex;gap:10px;align-items:center;padding:9px 16px;line-height:1.3;white-space:nowrap}
+.walkTitle b{font-family:"Noto Serif TC","PMingLiU",serif;letter-spacing:.18em;font-size:22px}
+.walkTitle small{display:block;color:#bcf1de;margin-top:4px;font-size:13px}
+.compassRose{display:grid;place-items:center;color:#ffe18a;font-size:26px;border-radius:100%;width:36px;height:36px;border:1px solid #dfac68;background:#255055}
+.walkTools{display:flex;align-items:center;padding:5px;pointer-events:auto;gap:2px}
+.walkTools button,.walkHint button,.walkPop button{padding:7px 13px;border-radius:11px;letter-spacing:0;white-space:nowrap;font-size:15px}
+.walkTools button:not(.gold){background:transparent;box-shadow:none;border-color:transparent}
+.walkTools button:not(.gold):hover{background:#ffffff20}
+.roam button.walkPin{pointer-events:auto;position:absolute;translate:-50% -50%;white-space:nowrap;font-size:14px;letter-spacing:.05em;border-radius:8px;line-height:1.55;padding:3px 9px;color:#fff5d3;box-shadow:0 2px 0 #46354188,0 4px 10px #0002}
+.roam .townSign{background:#2b253ff2;border:1px solid #ffd99c}
+.roam .townSign:after{position:absolute;top:100%;left:calc(50% - 5px);content:"";border:5px solid transparent;border-top:6px solid #ffd99c}
+.roam .townSign.myHouse{background:#186052}
+.roam .townSign.storyHere{color:#ffe88b}
+.roam .townSign.near,.roam .relic.near{background:#fff0bc;color:#392d3a;box-shadow:0 0 0 3px #a3643e,0 0 15px 5px #fff7b9}
+.roam button.passer{background:none;border:none;box-shadow:none;padding:0;translate:-50% -90%;z-index:1}
+.passer .sprite{width:calc(.86 * var(--person));filter:drop-shadow(0 2px 1px #00102980);animation:streetIdle 2.8s ease-in-out infinite}
+.passer .fisherSprite{background-image:url(assets/zhan-pixel.webp);background-size:contain}
+.passer small{position:absolute;left:50%;top:95%;translate:-50% 0;font-size:12px;color:#fff7d2;text-shadow:0 1px 2px #241c36;background:#1b2238e6;padding:0 6px;border-radius:6px}
+.passer.near small{color:#ffde8a;outline:1px solid #ffdf8a}
+@keyframes streetIdle{50%{transform:translateY(-3px)}}
+.heroFeet,.walkGoal{position:absolute;pointer-events:none;translate:-50% -92%;width:var(--person);aspect-ratio:1;z-index:2}
+.heroFeet:before,.passer:before{content:"";position:absolute;left:20%;bottom:2%;width:60%;height:16%;border-radius:50%;background:#22162a5c}
+.heroFeet i{position:absolute;inset:0;background:url(assets/walk.webp) 50% 0/300% 300%;filter:drop-shadow(0 1px 1px #11193280)}
+.heroFeet:after{content:"";position:absolute;left:calc(50% - 6px);top:-8px;border:6px solid transparent;border-top:8px solid #fff29c;filter:drop-shadow(0 1px 1px #5a382a)}
+.walkGoal{width:24px;translate:-50% -50%;border:3px solid #fff7a9;border-radius:50%;box-shadow:0 0 5px 2px #864e33;animation:walkBlink .65s infinite alternate}
+@keyframes walkBlink{to{scale:.72;opacity:.72}}
+.walkHint{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 16px;max-width:94%;text-align:center;line-height:1.45;white-space:nowrap}
+.walkHint small{font-size:14px;white-space:normal;color:#ffeac0}
+.roam .townSign.gate{background:#304468;color:#fff3ae;box-shadow:0 0 14px #fff4a5}
+.roam .gate:before{content:"";position:absolute;inset:-7px;border-radius:18px;border:1px solid #fff59e96;animation:walkBlink 1.5s infinite alternate;pointer-events:none}
+.inMist .walkLand{background-color:#122441}
+.inMist .walkPin.relic.near{translate:-50% -190%}
+.inMist .walkPin.relic{transition:translate .2s}
+.walkHint:empty,.walkHint small:empty{display:none}
+.roam .walkPin.passer:focus-visible,.roam .walkPin:focus-visible{outline-color:white}
+@media(min-width:701px) and (pointer:fine){.walkStick{display:none}}
+@media(max-width:850px){
+ .tripbar:has(.trailEntry) .fieldActions{display:flex;flex-wrap:wrap;gap:4px}
+ .tripbar:has(.trailEntry) .fieldActions button{font-size:13px;min-width:49px;flex:auto;padding:6px 4px}
+}
+.walkHint:has(button){padding:6px 8px 6px 14px}
+.walkHint:has(button:only-child){padding:5px}
+.walkStick{position:absolute;left:20px;bottom:22px;width:106px;height:106px;border-radius:50%;border:2px solid #fff1baad;background:radial-gradient(circle,#fff1bc29 40%,#16253b8f 42%);box-shadow:0 2px 12px #15183160;display:grid;place-items:center;touch-action:none;cursor:grab}
+.walkStick i{width:48%;height:48%;border-radius:50%;border:2px solid #fff3c4;background:linear-gradient(#527885,#203956);box-shadow:0 2px 5px #080f25ae}
+.walkStick.held i{background:#368f81}
+.roam button.relic{font:700 22px/1 Georgia,serif;border:2px solid #fff4b4;background:#39315a;color:#ffe992;width:38px;height:38px;border-radius:50%;padding:0;translate:-50% -108%;box-shadow:0 0 16px #ffde88}
+.relic:after{content:"";position:absolute;inset:-8px}
+.roam button.known{background:#195454}
+.roam button.taken{background:#485162;color:white;animation:none}
+.walkPop{position:absolute;inset:0;background:#111a334f;display:grid;place-items:center}
+.walkPop[hidden],.walkPin[hidden]{display:none}
+.walkPop section{width:min(90%,396px);text-align:center;padding:20px 22px;max-height:92dvh;overflow:auto;line-height:1.7}
+.walkPop h2{font-size:22px;letter-spacing:.1em;color:#ffdf9a}
+.walkPop p{margin:8px 0}
+.walkPop small{color:#aee3d5;display:block}
+.walkPop button{margin:10px 3px 0}
+.knockTune{font-size:20px;color:#ffdc8e}
+.far .walkLand{outline:2px solid #ebca8f;border-radius:10px}
+.far .walkPin.townSign{font-size:12px;padding:2px 5px}
+.far .walkPin.passer small,.far .walkStick{display:none}
+.far .walkPin.relic{font-size:17px;width:28px;height:28px}
+@media(max-width:700px),(max-height:530px){
+ .walkBar{left:7px;right:7px;top:max(8px,env(safe-area-inset-top))}
+ .walkTitle{gap:4px;padding:7px 10px}.walkTitle b{font-size:18px}.walkTitle small{font-size:11px;margin-top:2px}.compassRose{display:none}
+ .walkTools{padding:4px;gap:0}.walkTools button{font-size:14px;padding:7px 8px}
+ .walkStick{width:94px;height:94px;left:13px;bottom:max(20px,env(safe-area-inset-bottom))}
+ .walkHint{left:auto;right:10px;bottom:max(22px,env(safe-area-inset-bottom));translate:none;max-width:calc(100% - 130px);white-space:normal;flex-direction:column;gap:4px;padding:9px 12px}
+ .walkHint:has(button){padding:7px}.walkHint small{font-size:12px}.walkHint button{font-size:14px;padding:7px 9px}
+ .far .walkHint{left:50%;right:auto;translate:-50% 0;max-width:96%;width:max-content;bottom:8px;flex-direction:row}
+ .far .walkHint small{max-width:40vw}.far .walkHint small:only-child{max-width:none}
+ .roam .townSign{font-size:13px}
+}
+@media(max-height:480px){.walkTitle b{font-size:15px}.walkHint small{display:none}.walkHint small:only-child{display:block}.walkHint{bottom:6px}.walkStick{bottom:8px;width:80px;height:80px}}
+@media(max-width:350px){.walkTools button{font-size:12px;padding:6px}.walkTitle small{font-size:10px}.walkStick{width:79px;height:79px}.walkHint{max-width:calc(100% - 104px)}}
+@media(prefers-reduced-motion:reduce){.walkPin,.walkGoal,.passer .sprite{animation:none!important}}
+.roam button.relic span{display:block;animation:streetIdle 1.8s ease-in-out infinite}
+.far .walkPin.relic.near{translate:-50% -108%}
+@media(prefers-reduced-motion:reduce){.roam button.relic span{animation:none}}

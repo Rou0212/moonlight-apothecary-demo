@@ -520,9 +520,11 @@ function action(s,kind,i,random=Math.random,values){
   if(s.trip.invite||!fieldYields(s,p).length||s.trip.cave&&!ebb(s))return;
   const rare=collectWilds(s,p);
   for(const k of fieldYields(s,p))s.bag[k]+=fieldQty(s,p,k);
+  const blessed=s.mist?.open&&s.mist.blessed!==s.turn;
   if(!s.trip.gathers)s.dew++;
+  if(blessed){s.dew++;s.mist.blessed=s.turn}
   s.trip.gathers++;xp=3;
-  message='採集 '+s.trip.gathers+' 次・'+fieldNames(s,p)+(s.trip.gathers===1?'・星露 +1':'');
+  message='採集 '+s.trip.gathers+' 次・'+fieldNames(s,p)+(s.trip.gathers===1?'・星露 +'+(blessed?2:1):blessed?'・星露 +1':'');
   if(rare.length){
    const names=rare.map(j=>wilds[j][0]);
    (s.today.wild??=[]).push(...names);
@@ -530,7 +532,7 @@ function action(s,kind,i,random=Math.random,values){
   }
  }else if(kind==='visit'){
   if(s.trip.place!==i)return;
-  message=places[i]+'回程 '+hours+' 小時'+(s.trip.gathers?'・採集 '+s.trip.gathers+' 次，星露 +1':'');
+  message=places[i]+'回程 '+hours+' 小時'+(s.trip.gathers?'・採集 '+s.trip.gathers+' 次':'');
   delete s.trip;
  }else if(kind==='study'){
   if(!canStudy(s,i))return;

@@ -136,11 +136,12 @@ function priceChoices(s){
 function playNotes(){
  const topics=[
  ['第一天，先煮晴橙露','每天 9:00 至 21:00，每月 7 天。先煉晴橙露，交一瓶給小壯，下午開店賣剩下的。新藥預設上架。點「已上架」可撤下。','每次讀書或煉藥花 2 小時。累積 200 點經驗升一級，兩本書各開放新的一章，最多五章。'],
+ ['散步與探索','外出後，點地面或地名走路，也能用搖桿、方向鍵或 WASD。靠近居民或建築後，按畫面下方的按鈕或 E。散步不扣時間，拜訪時才計入交通。快選保留原本的地圖。','在港口、森林、燈塔、海岸或外島點探索，進入迴音林。每日首次進入花 1 小時，當天可免費重返。每晚提燈回復兩格，走過的路和音符會記在地圖上。'],
  ['採集、補料與天氣','材料不夠就點「找材料」。採集每次 1 小時，每趟首次採集得一份星露。港口材料攤每天 9:00 至 17:00 輪賣三種材料，各限購兩份。','點日期下的天氣看四季採集簿。季節、時間和天氣符合時，限定材料會隨採集帶回，每種每天一份，市集不賣。','月影海岸退潮後可穿過鳥居，到洞窟採潮汐晶。漲潮會自動回岸。外島有晚香花、夜露菇和星砂，霧天還有白霧果。'],
  ['煉藥、星露與潮眠藻','快煉、手作都花 2 小時。手作選一味先下鍋，其餘材料會自動加入。裝瓶前都可以調整，關閉不耗材。','研磨、火候和攪拌每答對一項就多一顆星，成功率提升 2%。雨雪天火力加一檔，最高旺火。二星、三星成功時額外獲得 1、2 點經驗。','三星且第一味選對，就會煉出隱藏香調。每種初次成功都能獲得一份星露，配方會記在圖鑑裡。失敗留下的餘燼炭，會自動讓下一次有失敗風險的手作提高 5% 成功率。','一般藥水每鍋三瓶。成功時自動用一份星露多做一瓶。失敗也會耗材，有潮眠藻就自動用一份救回整鍋。引航星燈限一盞，不能出售。','9:00 至 17:00 到港口問阿湛「今天撈到什麼？」第一次一定有潮眠藻，之後每天一次，兩顆心後機率從 30% 升至 50%。','在採集簿用一份限定素材製成花草露，下一鍋原本有失敗風險的藥必定成功，採集紀錄保留。'],
  ['開店、評價與圖示','🕐 時間　👥 來客　🤝 成交率　🧪 瓶數　🪙 星幣　★ 評價　💧 星露　✨ 經驗　♥ 好感','一次開店 1 至 4 小時，13:00 至 17:00 人最多。評價愈高，客人愈常來。流行藥水售價 ×1.2，客人會先買。',...priceNotes],
  ['訂單、節慶與還款','每月 7 日 21:00 前要親自交月單，會預留一瓶。傍晚有時會收到大型委託，接單兩天內可提前交貨。到期時備齊就自動交貨，缺貨只解除預留。','4、7、10、12 月第 2 天有節慶，上架指定藥水，每次開店可多賣至多三瓶。','點右上角看帳本。12 月 7 日 21:00 自動結算，只算現金和已還款。'],
- ['外出、赴約與送禮','外出會預留回程時間。點人物聊天，每個話題半小時。每天首次聊天好感 +3，聊到喜愛話題再 +3。每月可送一次喜歡的藥，送禮 +8、月單 +6、大型委託 +8。送禮和交單都不耗時間。','手帳「同行的人」可以赴約、重讀。赴約需計入等候及來回，故事 1 小時、謝禮 200 幣，部分選項另花 2 小時。第 2 章需兩顆心（20 點），第 3 章需四顆心（45 點）。第二章的回答會改變後續劇情，錯過月份仍可補。'],
+ ['外出、赴約與送禮','外出會預留回程時間。點人物聊天，每個話題 15 分鐘。每天首次聊天好感 +3，聊到喜愛話題再 +3。每月可送一次喜歡的藥，送禮 +8、月單 +6、大型委託 +8。送禮和交單都不耗時間。','手帳「同行的人」可以赴約、重讀。赴約需計入等候及來回，故事 1 小時、謝禮 200 幣，部分選項另花 2 小時。第 2 章需兩顆心（20 點），第 3 章需四顆心（45 點）。第二章的回答會改變後續劇情，錯過月份仍可補。'],
  ['街坊的每日活動','麵包店每天兩份委託選一份，交一瓶藥換兩份材料，不動用預留的藥。研究所轉星盤可得星砂，藥舖答對可得星露，答錯不耗材料。每項每天一次，各花 1 小時。'],
  ['最後一封信','還清後可和完成三章支線的夥伴一起拆信。想邀大家一起登船，再確認小壯、嶼禾、蒔婆婆的故事都已完成，交過至少八張月單，也點亮了引航星燈。']
  ];
@@ -231,7 +232,7 @@ function home(s){
  <div class="notices">${btn('<div class="flex">'+tile(r?r.k:index,32,true)+'<div><small>'+(r?(r.accepted?'已接大單':'✉ 大型委託'):'本月訂單')+'</small><br>'+(r?(Math.floor(r.due/24)===s.turn?clock(r.due%24)+' 截止':recipes[r.k][0]+' × '+r.qty):note)+'</div></div>','order',r?'note urgent':'note')}
  ${btn('<div class="flex">'+tile(hot,32,true)+'<div><small>'+(festival(s)?.title||'市集公告')+'</small><br>'+recipes[hot][0]+(festival(s)?' +3':' ×1.2')+'</div></div>','notice','note trend')}</div>
  ${message||hint||!saved?'<div class="toast" role="status">'+(message?chipify(message):hint)+(saved?'':'　此處無法自動存檔')+'</div>':''}
- <footer>${[['煉藥','lab',7,'2 小時'],['開店','shop',0,'1–4 小時'],['外出','map',6,'看行程'],['讀書','study',5,'2 小時'],['手帳','book',8,actors.some((_,i)=>appointment(s,i)?.ok)?'✦ 赴約':'查看'],['休息','rest',null,'提早打烊']].map(([title,id,i,time])=>btn((i===null?'<span class="moonRest">☾</span>':tile(i,42))+'<span>'+title+'<small>'+time+'</small></span>',id,'',id==='study'&&!fits(s,2)||id==='map'&&!fits(s,1))).join('')}</footer>`;
+ <footer>${[['煉藥','lab',7,'2 小時'],['開店','shop',0,'1–4 小時'],['外出','map',6,'逛城鎮'],['讀書','study',5,'2 小時'],['手帳','book',8,actors.some((_,i)=>appointment(s,i)?.ok)?'✦ 赴約':'查看'],['休息','rest',null,'提早打烊']].map(([title,id,i,time])=>btn((i===null?'<span class="moonRest">☾</span>':tile(i,42))+'<span>'+title+'<small>'+time+'</small></span>',id,'',id==='study'&&!fits(s,2)||id==='map'&&!fits(s,1))).join('')}</footer>`;
 }
 function row(icon,title,info,button=''){
  return `<div class="row">${icon}<div class="grow"><b>${title}</b><small>${info}</small></div>${button}</div>`;
@@ -411,7 +412,7 @@ function contents(s){
   case 'bottle':return ['藥水圖鑑',bottleEntry(s,bottlePage)];
   case 'confirm':return ['開始新旅程','<p>這會重設本輪進度和藥水圖鑑，已收集的結局會保留。</p>'+btn('確定重新開始','new','full green')];
   case 'knock':return knockPage(s);
-  case 'trail':return [storyPlace(s.trip.place)+'・探路',trailPage(s)];
+
   case 'routine':return ['備貨開店',routinePage(s)];
   case 'runReport':return ['今日營業',routineReport(s)];
   case 'lab':return ['月光煉藥鍋',lab(s)];
@@ -487,19 +488,21 @@ function brewEffect(i){
  setTimeout(()=>{brewing=false;render()},850);
 }
 function render(){
+ stopWalking?.();
  groupIllustration(game);
  document.querySelector('main').classList.toggle('pixel',pixel);
  const s=game;
- scene.hidden=!!s?.trip||panel==='map'||lateFair(s)||!!(s&&s.queue.length&&festival(s)?.title===s.queue[0][1]);
+ scene.hidden=!!s?.trip||['map','directory','mist'].includes(panel)||lateFair(s)||!!(s&&s.queue.length&&festival(s)?.title===s.queue[0][1]);
  document.querySelector('#lights').hidden=scene.hidden;
  document.querySelector('#signature').textContent=s&&s.turn<yearDays?'店舖評價 '+s.reputation+'　✦　訂單 '+s.orders+'/12':'霧汐鎮　✦　月光藥房';
  scene.className=s?.closing?'night':s?['morning','','night'][phase(s.hour)]:'';
- let html=!s?cover():s.closing&&!lateFair(s)?closeOfDay(s):s.trip?outing(s):panel==='map'?townPage(s):s.queue.length?dialog(s):s.turn===yearDays?finale(s):home(s);
- if(panel&&panel!=='map'){
+ let html=!s?cover():s.closing&&!lateFair(s)?closeOfDay(s):panel==='map'||panel==='mist'?walkPage(s,panel==='mist'):s.trip?outing(s):panel==='directory'?townPage(s):s.queue.length?dialog(s):s.turn===yearDays?finale(s):home(s);
+ if(panel&&!['map','directory','mist'].includes(panel)){
   const [title,body]=contents(s);
   html='<div inert>'+html+'</div><div class="shade" id="backdrop"><section role="dialog" aria-label="'+title+'" class="panel"><div class="line"><h2>'+title+'</h2>'+btn('×','close','close')+'</div>'+body+'</section></div>';
  }
  app.innerHTML=html;
+ if(panel==='map'||panel==='mist')mountWalk(s,panel==='mist');
  if(panel==='craft')updateCraft(s);
  // Fetch just the next illustration while the player reads the current line.
  if(!panel&&s?.queue.length>1){
@@ -520,7 +523,7 @@ function command(cmd){
  const prev=panel;
  if(s?.trip?.receipt&&key!=='gather')delete s.trip.receipt;
  panel='';
- if(!catCommand(s,key,arg)&&!decorCommand(s,key,arg)&&!knockCommand(s,key,arg)&&!routineCommand(s,key,arg,prev)&&!trailCommand(s,key,arg,prev)&&!boatCommand(s,key,arg))switch(key){
+ if(!catCommand(s,key,arg)&&!decorCommand(s,key,arg)&&!knockCommand(s,key,arg)&&!routineCommand(s,key,arg,prev)&&!boatCommand(s,key,arg))switch(key){
   case 'album':
    if(prev!=='bottle')albumFrom=prev==='lab'?'lab':s.turn===yearDays?'close':'book';
    panel='album';break;
@@ -529,10 +532,28 @@ function command(cmd){
    break;
   case 'new':game=start();message='';break;
   case 'title':game=null;break;
-  case 'resume':game=resume;message='';break;
+  case 'resume':
+   game=resume;message='';
+   if(game.trip&&game.mist?.inside)panel='mist';
+   else if(game.inTown&&!game.trip&&!game.queue.length&&!game.closing)panel='map';
+   break;
+  case 'map':if(s&&!s.trip&&!s.queue.length&&s.turn<yearDays)panel='map';break;
+  case 'directory':if(prev==='map')panel='directory';break;
+  case 'streetTalk':{
+   const p=Math.floor(i/10),k=i%10;
+   if(prev!=='map'||!places[p]||!present(projected(s,p),p).includes(k)||!setOut(s,p)){panel=prev;break}
+   s.trip.fromStreet=true;chat={id:k,topic:-1};break;
+  }
+  case 'enterWoods':
+   if(prev!=='map'||!fits(s,2*travel[2]+Number(s.mist?.day!==s.turn))||s.trailDay===s.turn||!setOut(s,2)){panel=prev;break}
+   s.trip.fromStreet=true;
+   if(enterMist(s))panel='mist';
+   break;
+  case 'trail':if(!chat&&enterMist(s))panel='mist';break;
+  case 'mistExit':if(s?.mist)s.mist.inside=false;break;
   case 'sound':toggleSound();break;
   case 'style':pixel=!pixel;break;
-  case 'close':break;
+  case 'close':if(prev==='mist')s.mist.inside=false;else if(prev==='directory')panel='map';break;
   case 'dismiss':
    s.closing=false;message='';
    februaryInterlude(s);
@@ -583,7 +604,7 @@ function command(cmd){
    panel='market';break;
   case 'toMarket':case 'visit':
    if(setOut(s,key==='toMarket'?0:i)){
-    chat=null;if(prev==='source')s.trip.recipe=wanted;
+    chat=null;if(prev==='map')s.trip.fromStreet=true;if(prev==='source')s.trip.recipe=wanted;
     if(key==='toMarket')panel='market';
    }
    break;
@@ -614,11 +635,16 @@ function command(cmd){
    if(['first','gift'].includes(chat.catchResult)){ping(79,.55,.04,.15);ping(84,.65,.04,.28)}
    break;
   case 'bye':chat=null;break;
-  case 'return':
+  case 'streetBack':case 'return':
    if(!s.trip||chat||s.queue.length)return;
    {
     const k=s.trip.recipe;
-    message=action(s,'visit',s.trip.place);
+    const dest=s.trip.place;
+    message=action(s,'visit',dest);
+    if(!s.trip){
+     if(key==='streetBack'&&!s.queue.length&&!s.closing){panel='map';s.streetPos=townStops[dest].slice(0,2)}
+     else delete s.streetPos;
+    }
     if(k!=null)message=recipes[k][0]+(missing(s,k).length?'還缺'+shortageText(s,k):'的材料已備齊');
    }
    break;
@@ -648,6 +674,10 @@ function command(cmd){
   default:panel=key;
  }
  
+ if(game){
+  game.inTown=panel==='map'||panel==='directory';
+  if(prev==='map'&&key==='close')delete game.streetPos;
+ }
  ping(72,.25,.025);
  save();
  if(message&&(key==='brew'||key==='sell')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -655,12 +685,12 @@ function command(cmd){
   if(sale.sold!=null){sellEffect(sale);return}
  }
  render();
- if(panel&&prev===panel&&panel!=='bottle')app.querySelector('.panel').scrollTop=scroll;
+ if(panel&&prev===panel&&panel!=='bottle'&&app.querySelector('.panel'))app.querySelector('.panel').scrollTop=scroll;
 }
 app.addEventListener('click',e=>{
  const button=e.target.closest('button');
  if(button&&button.closest('.priceChoices')&&showingPrice&&e.detail){showingPrice=false;return}
- if(button&&!button.disabled)command(button.dataset.cmd);
+ if(button?.dataset.cmd&&!button.disabled)command(button.dataset.cmd);
  else if(!button&&e.target.closest('.conversation')&&game?.queue.length>1)command('next');
  else if(e.target.id==='backdrop')command('close');
 });

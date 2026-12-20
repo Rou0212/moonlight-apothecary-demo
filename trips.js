@@ -186,7 +186,7 @@ function townPage(s){
   return '<button class="destination" data-cmd="visit '+i+'" '+(ok?'':'disabled')+'><span class="view '+(i===7&&ebb(at)?'shore lowtide':landscapes[i])+' light'+phase(s.hour)+'"></span><span class="grow"><strong>'+places[i]+'</strong>　'+(ok?'往返 '+travel[i]*2+'h':'時間不足')+
   '<span>'+(story?'<em>✦ 新故事</em> ':'')+(names?names+'・':'')+(rare?'<em>'+feature+'</em>':feature)+'</span></span><b>›</b></button>';
  }).join('');
- return '<div class="town phase'+phase(s.hour)+'"><div class="atlasPage"><div class="line townHead"><h2>霧汐鎮</h2><span>'+dateLine(s)+'</span>'+btn('回藥房','close','mapHome')+'</div><div class="atlasBody"><div><div class="district">'+pins+'</div><div class="skyTab">'+btn(skyLabel(s)+'　'+tideLine(s)+'　›','fields','full green')+'</div></div><div class="destList"><p>'+btn('四季採集簿','fields','meetLink')+btn('✦ 支線赴約','paths','meetLink')+'</p><div class="ways">'+rows+'</div></div></div></div></div>';
+ return '<div class="town phase'+phase(s.hour)+'"><div class="atlasPage"><div class="line townHead"><h2>霧汐鎮</h2><span>'+dateLine(s)+'</span>'+btn('回街上','map','mapHome')+'</div><div class="atlasBody"><div><div class="district">'+pins+'</div><div class="skyTab">'+btn(skyLabel(s)+'　'+tideLine(s)+'　›','fields','full green')+'</div></div><div class="destList"><p>'+btn('四季採集簿','fields','meetLink')+btn('✦ 支線赴約','paths','meetLink')+'</p><div class="ways">'+rows+'</div></div></div></div></div>';
 }
 function atmosphere(s,i){
  if(i>=3&&i<=6||s.trip?.cave)return '';
@@ -200,11 +200,11 @@ function fieldBar(s,i,status,guest,star){
  const tideBtn=i!==7?'':ebb(s)?btn(cave?'回沙灘':'穿過鳥居','cave','venueBtn'):s.hour<tide(s)?btn('等退潮<br>'+(tide(s)-s.hour)+'h','waitTide','venueBtn'):'';
  if(i===3)return '<div class="tripbar badge"><div class="grow"><b>洛恩在藥房門口</b></div>'+btn('回藥房','return','gold')+'</div>';
  const lead=rare?'✦ '+rare:star.length?'✦ '+star.map(k=>people[k].name).join('、')+' 有新故事':info||venueHints[i]||storyPlace(i);
- const detail=i===7?'🌊 '+tideLine(s):info?(s.trip.gathers?'已採 '+s.trip.gathers+' 次':'首採 💧 星露 +1'):'🕐 1h';
+ const detail=i===7?'🌊 '+tideLine(s):info?(s.trip.gathers?'已採 '+s.trip.gathers+' 次':'首採 💧 星露 +'+(s.mist?.open&&s.mist.blessed!==s.turn?2:1)+''):'🕐 1h';
  const gathered=s.trip.receipt;
  const feedback=gathered&&!gathered.startsWith('✦')?'<div class="tripLoot badge" role="status">'+chipify(gathered)+'</div>':'';
  return feedback+'<div class="tripbar badge"><div class="grow"><b>'+(status||(i===7&&!cave?(ebb(s)?'退潮・':'漲潮・'):'')+lead)+'</b><small>'+((rare||status)&&info?info+'<br>':'')+detail+'　剩 '+freeHours(s)+'h</small>'+guest+'</div><div class="fieldActions">'+task+tideBtn+
-  (info&&trailAllowed(s)?btn('探路<br>1h','trail','trailEntry'):'')+(info?btn('採集<br>1h','gather','',!room):'')+btn('回藥房<br>'+travel[i]+'h','return','gold')+'</div></div>';
+  (info&&!s.trip.invite?btn(s.mist?.day===s.turn?'重返森林':'探索<br>1h','trail','trailEntry',s.mist?.day!==s.turn&&(!room||s.trailDay===s.turn)):'')+(info?btn('採集<br>1h','gather','',!room):'')+(s.trip.fromStreet?btn('回街上<br>'+travel[i]+'h','streetBack'):'')+btn('回藥房<br>'+travel[i]+'h','return','gold')+'</div></div>';
 }
 const sprite=k=>`<span aria-hidden="true" class="sprite" style="background-position:${k%4*100/3}% ${k<4?0:100}%"></span>`;
 function personButton(s,k,idx,scene){
