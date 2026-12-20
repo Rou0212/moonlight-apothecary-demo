@@ -239,7 +239,7 @@ function conversationActions(s,k,topic){
  if(decision)return '<div class="choiceNote">'+(s.trip.scripted&&s.trip.decision===1?'回答會影響第 3 章':'想怎麼回答？')+'</div>'+
   decision.map(({label,bill,gain,extra},j)=>{
    const late=!fits(s,1+extra);
-   return btn(label+'<small>♥ +'+gain+(bill?'　🪙 −'+bill:'')+(extra?'　🕐 +'+extra+'h':'')+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
+   return btn(label+'<small><span class="heart">♥</span> +'+gain+(bill?'　🪙 −'+bill:'')+(extra?'　🕐 +'+extra+'h':'')+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
   }).join('');
  if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage gold" aria-label="繼續對話">▸</button>';
  if(s.trip.invite)return btn('回藥房　'+clock(s.hour+travel[s.trip.place]),'next','gold');
