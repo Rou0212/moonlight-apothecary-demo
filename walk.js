@@ -8,7 +8,7 @@ const mistStatus=m=>'音符 '+mistCount(m)+'/3　提燈 '+(2-m.picks.length)+'/2
 function walkPage(s,forest){
  const m=s.mist;
  const art=forest?'hollow':['town','town-sunset','town-star'][phase(s.hour)];
- return `<section class="roam ${forest?'inMist':''}" aria-label="${forest?'迴音林':'霧汐鎮'}" style="--land:url('assets/${art}.webp')">
+ return `<section class="roam ${forest?'inMist':''}" aria-label="${forest?'迴音林':'霧汐鎮'}" style="--land:url('assets/${art}.webp?v=coast1')">
  <div class="walkCamera"><div class="walkLand">
  ${forest?'<canvas class="veil" width="627" height="627" aria-hidden="true"></canvas>':''}
  <div class="walkPins"></div><div class="walkGoal" hidden></div>
@@ -21,6 +21,7 @@ function walkPage(s,forest){
  ${btn(forest?'離開森林':'回藥房',forest?'mistExit':'close','gold')}</div></div>
  <div class="walkStick" aria-hidden="true"><i></i></div>
  <div class="walkHint" role="status"></div>
+ ${forest?'':'<button class="atlasSwitch" data-walk="origins" aria-pressed="false">實景靈感</button>'}
  <div class="walkPop" hidden></div></section>`;
 }
 function mountWalk(s,forest){
@@ -85,7 +86,9 @@ function mountWalk(s,forest){
    for(const [i,[a,b,u,v]] of townStops.entries()){
     const label=i===3?'月光藥房':places[i],at=projected(s,i);
     const star=i!==3&&fits(s,travel[i]*2+1)&&storiesAt(at,i).length;
-    pin(u,v,(star?'✦ ':'')+label,label,{i,a,b},'townSign'+(star?' storyHere':'')+(i===3?' myHouse':''));
+    const view=scenicViews[landscapes[i]];
+    const caption='<span>'+(star?'✦ ':'')+label+'</span>'+(view?'<span class="realPlace">'+view[0]+'</span>':'');
+    pin(u,v,caption,label,{i,a,b,view},'townSign'+(star?' storyHere':'')+(i===3?' myHouse':''));
     if(i===3)continue;
     for(const [idx,k] of present(at,i).entries()){
      if(locals.has(k))continue;
@@ -96,7 +99,18 @@ function mountWalk(s,forest){
    }
   }
  }
+ function origins(on){
+  if(forest)return;
+  const toggle=$('.atlasSwitch');
+  root.classList.toggle('origins',on);
+  toggle.setAttribute('aria-pressed',String(on));
+  toggle.textContent=on?'顯示鎮上地名':'實景靈感';
+  $('.walkTitle b').textContent=on?'實景靈感':'霧汐鎮';
+  $('.walkTitle small').textContent=on?'點地名走到景點':dateLine(s)+'・'+weather(s);
+  for(const p of pins)if(p.view)p.el.setAttribute('aria-label',on?p.view[1]+'・'+p.label:p.label);
+ }
  function camera(){
+  if(!zoom&&root.classList.contains('origins'))origins(false);
   const small=Math.min(width,height),long=Math.max(width,height);
   const span=zoom?Math.min(width-12,height-124):forest?Math.max(1450,Math.min(2260,long*1.56)):Math.max(920,Math.min(1600,long),small*1.24);
   scale=span/size;
@@ -223,6 +237,7 @@ function mountWalk(s,forest){
    if(p===near&&!zoom)activate();else moveTo(p.a,p.b,p);
   }else if(key==='use')activate();
   else if(key==='zoom'){zoom=!zoom;el.textContent=zoom?'放大':'全圖';camera()}
+  else if(key==='origins')origins(!root.classList.contains('origins'));
   else if(key==='back')closePop();
   else if(key==='notes')notes();
   else if(key==='guide'||key==='cross')take(key);
@@ -242,7 +257,11 @@ function mountWalk(s,forest){
   const a=(e.clientX-box.left)/scale,b=(e.clientY-box.top)/scale;
   if(a<0||b<0||a>size||b>size)return;
   // Buildings have a larger hit area than their signs.
-  const dest=forest?null:pins.find(p=>!p.gate&&p.k==null&&Math.hypot(a-townStops[p.i][2],b-townStops[p.i][3])<70);
+  const dest=forest?null:pins.find(p=>{
+   if(p.gate||p.k!=null)return false;
+   const [,,,,u,v]=townStops[p.i];
+   return Math.hypot(a-u,b-v)<(p.i===8?105:78);
+  });
   if(forest&&!m.seen.some(c=>Math.hypot(c%50*30-a,Math.floor(c/50)*30-b)<230)){
    const d=Math.hypot(a-x,b-y);moveTo(x+195*(a-x)/d,y+195*(b-y)/d);return;
   }

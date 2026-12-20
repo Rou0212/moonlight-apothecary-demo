@@ -151,9 +151,9 @@ meter{width:100%;height:18px;accent-color:#136c61}
  .pixel .note{top:100px}
 }
 @media(prefers-reduced-motion:reduce){#lights{display:none}button{transition:none}}
-.harbor{--view:url('assets/harbor.webp')}
-.beacon{--view:url('assets/beacon.webp')}
-.woods{--view:url('assets/woods.webp')}
+.harbor{--view:url('assets/harbor.webp?v=coast1')}
+.beacon{--view:url('assets/beacon.webp?v=coast1')}
+.woods{--view:url('assets/woods.webp?v=coast1')}
 .view{background-image:var(--view);background-size:cover;background-position:center}
 .town,.outing{position:absolute;inset:0;isolation:isolate}
 .town{background:radial-gradient(ellipse at top,#386577,#162337 78%);padding:3dvh 3vw;overflow:auto;display:flex}
@@ -163,9 +163,9 @@ meter{width:100%;height:18px;accent-color:#136c61}
 .townHead span{color:#306365}
 .mapHome{margin-left:auto;background:#243856;color:#fff3d2;padding:7px 15px}
 .atlasBody{display:grid;grid-template-columns:min(66dvh,56%) 1fr;align-items:center;gap:24px}
-.district{background:#76bcac url('assets/town.webp') center/cover;position:relative;aspect-ratio:1;border-radius:14px;box-shadow:0 0 0 2px #ac794a;container-type:inline-size;isolation:isolate}
-.phase1 .district{background-image:url('assets/town-sunset.webp')}
-.phase2 .district{background-image:url('assets/town-star.webp')}
+.district{background:#76bcac url('assets/town.webp?v=coast1') center/cover;position:relative;aspect-ratio:1;border-radius:14px;box-shadow:0 0 0 2px #ac794a;container-type:inline-size;isolation:isolate}
+.phase1 .district{background-image:url('assets/town-sunset.webp?v=coast1')}
+.phase2 .district{background-image:url('assets/town-star.webp?v=coast1')}
 .pin{position:absolute;padding:4px 9px;font-size:clamp(12px,3.6cqw,16px);line-height:1.35;white-space:nowrap;translate:-50% -50%;background:#24233af5;color:#ffedb9;border:2px solid #fcd797;box-shadow:0 2px 4px #43292160;border-radius:9px}
 .pin:after{content:'';position:absolute;bottom:100%;left:calc(50% - 5px);border:5px solid transparent;border-bottom:6px solid #fcd797}
 .pin:before{content:'';position:absolute;inset:-16cqw -3px -5px}
@@ -203,7 +203,7 @@ meter{width:100%;height:18px;accent-color:#136c61}
 .light0 .sky{background:linear-gradient(#ffd68a33,transparent 54%,#964f4326)}
 .light2 .panorama{filter:brightness(.73) saturate(.98) hue-rotate(7deg)}
 .light2 .sky{background:linear-gradient(#1a154fb0,#40338866 37%,#35337747 72%,#14143888)}
-.beacon.light2 .sky:before{content:'';position:absolute;left:43.5%;top:12%;width:65%;height:18%;background:linear-gradient(90deg,#ffe493c9,transparent);clip-path:polygon(0 0,100% 0,100% 100%,0 6%)}
+.beacon.light2 .sky:before{content:'';position:absolute;left:51%;top:14%;width:65%;height:18%;background:linear-gradient(90deg,#ffe493c9,transparent);clip-path:polygon(0 0,100% 0,100% 100%,0 6%)}
 .specks{z-index:-1;display:none;left:11%;top:26%;width:4px;height:4px;border-radius:50%;background:#fff6b9;color:#fff2a7;box-shadow:15vw 8vh,29vw -8vh,47vw 5vh,60vw -6vh,76vw 9vh,82vw -4vh,40vw 18vh,28vw 35vh,10vw 30vh,62vw 31vh,80vw 32vh;filter:drop-shadow(0 0 4px #ffe192);animation:drift 4s ease-in-out infinite alternate}
 .woods .specks,.light2 .specks{display:block}
 @keyframes drift{from{opacity:.38}to{translate:4px -11px;opacity:1}}
@@ -324,7 +324,7 @@ body:has(#nl-badge-frame) #signature{display:flex;align-items:center;padding:0 1
 @media(max-width:415px){body:has(#nl-badge-frame) #signature{font-size:12px;letter-spacing:0;padding-right:189px;text-wrap:balance}}
 @media(max-width:340px){body:has(#nl-badge-frame) #signature{font-size:11px}}
 main [hidden]{display:none!important}
-.harbor.light2{--view:url('assets/harbor-night.webp')}
+.harbor.light2{--view:url('assets/harbor-night.webp?v=coast1')}
 .harbor.light2 .panorama{filter:none;background-color:#20274c}
 .harbor.light2 .sky{background:none}
 .headshot{display:inline-block}
@@ -411,7 +411,7 @@ main [hidden]{display:none!important}
 .netGift{display:flex;align-items:center;gap:6px;color:#90f1d9;font-weight:bold;font-size:14px;margin-top:6px}
 .kelpIcon{width:48px;height:48px;object-fit:contain;flex:none}
 .netGift .kelpIcon{width:30px;height:30px}
-.catchArt{position:relative;border-radius:15px;overflow:hidden;isolation:isolate;background:url('assets/harbor.webp') center/cover}
+.catchArt{position:relative;border-radius:15px;overflow:hidden;isolation:isolate;background:url('assets/harbor.webp?v=coast1') center/cover}
 .catchArt:before{content:"";position:absolute;inset:0;background:#fff0c95e;backdrop-filter:blur(3px);z-index:-1}
 .catchArt img{display:block;width:76%;max-width:330px;margin:6px 0 8px 2%;filter:drop-shadow(0 4px 3px #70352244)}
 .catchArt .sprite{position:absolute;right:3%;bottom:6%;width:27%;filter:drop-shadow(0 3px 2px #64331c50)}
@@ -637,7 +637,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
  .destination strong{font-size:14px}
 }
 /* Story cards and dialogue */
-.doorway{--view:url('assets/town-sunset.webp')}
+.doorway{--view:url('assets/town-sunset.webp?v=coast1')}
 .doorway .panorama{background-size:max(178%,175dvh) auto;background-position:44% 45%;image-rendering:pixelated}
 .doorway .resident{--base:62%}
 .conversation .words p{text-wrap:pretty}
@@ -686,7 +686,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 .violet{--view:url('assets/violet.webp')}
 .shore{--view:url('assets/shore.webp')}
 .island{--view:url('assets/island.webp')}
-.cavern{--view:url('assets/cavern.webp')}
+.cavern{--view:url('assets/cavern.webp?v=coast1')}
 .weatherLink{display:block;padding:0;margin-top:2px;background:none;box-shadow:none;border:0;font-size:13px;line-height:1.4;color:#ffe29c}
 .weatherLink:hover{background:#ffffff15}
 .forecast{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
@@ -764,7 +764,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 @media(prefers-reduced-motion:reduce){.weather i,.weather:before{animation:none}.weather i{top:var(--rest)}}
 
 .shore.lowtide{--view:url('assets/lowtide.webp')}
-.outing.cavern .panorama{filter:saturate(.56) brightness(1.1) contrast(.83)}
+.outing.cavern .panorama{filter:none}
 .outing:is(.bakery,.violet,.observatory,.island,.shore) .sky{background:linear-gradient(transparent 65%,#48293842)}
 .outing:is(.bakery,.violet,.observatory,.island,.shore) .sky:before{display:none}
 .light2:is(.bakery,.violet,.island,.shore) .panorama{filter:brightness(.84) saturate(.86)}
@@ -778,7 +778,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 }
 
 .postcard{margin:18px 0 24px;overflow:hidden;border:1px solid #d5bd94;background:#fffaf0;border-radius:10px;box-shadow:0 3px 0 #80503915}
-.postcard img{display:block;width:100%;aspect-ratio:664/382;image-rendering:pixelated}
+.postcard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .postcard figcaption{font-size:14px;line-height:1.65;padding:12px 16px}
 .postcard b,.postcard small{display:block}
 .postcard small{font-size:13px;color:#7b5936;margin:2px 0 8px}

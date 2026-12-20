@@ -142,18 +142,25 @@ function fieldBook(s){
    item?.qty&&!s.infusion&&!s.trip?btn('製露','infuse '+j):'');
  }).join('')+voyageCard(s)+btn('回地圖','map','full green');
 }
+// Short atlas label, real-world inspiration, and the witch's field note.
+const scenicViews={
+ harbor:['卡西港','法國・普羅旺斯卡西港','有一艘漆成天藍色的小木船。每天賣橘子的攤子一開，它就靠岸了。'],
+ beacon:['波特蘭頭燈塔','美國・緬因州波特蘭頭燈塔','風把崖上的小花吹得貼著地面。守燈人的紅屋頂，從海上很遠就看得見。'],
+ woods:['屋久島','日本・屋久島白谷雲水峽','老杉樹的根抱著長滿苔蘚的石頭。橋那頭的瀑布下，偶爾會亮起幾點螢光。'],
+ bakery:['里斯本貝倫','葡萄牙・里斯本貝倫區','櫃檯前的藍白花磚，襯著剛出爐的金黃蛋塔。'],
+ observatory:['阿塔卡瑪','智利・阿塔卡瑪沙漠','從圓頂的縫隙望出去，銀河像落在遠方的山脊上。'],
+ violet:['佛羅倫斯','義大利・佛羅倫斯聖母新殿藥房','拱頂畫著花葉，木櫃上一排瓷罐，只有一罐裝著糖。'],
+ shore:['宮島','日本・宮島嚴島神社','水漫過沙洲，鳥居下只剩一條搖晃的光。'],
+ lowtide:['宮島','日本・宮島潮間帶','踏著露出的沙洲，穿過鳥居就能找到潮汐洞窟。'],
+ cavern:['斯塔法島','蘇格蘭・斯塔法島芬格爾洞','海水退去，石柱下露出一格格六角形的石階。每走一步，都聽得見海浪的回音。'],
+ island:['法羅群島','法羅群島・加薩達魯爾村','屋頂長滿青草，瀑布從崖邊一路落進海裡。']
+};
 function postcards(){
- const views=[
-  ['bakery','麥香麵包店','葡萄牙・里斯本貝倫區','櫃檯前的藍白花磚，襯著剛出爐的金黃蛋塔。'],
-  ['observatory','星月研究所','智利・阿塔卡瑪沙漠','從圓頂的縫隙望出去，銀河像落在遠方的山脊上。'],
-  ['violet','紫羅蘭藥舖','義大利・佛羅倫斯聖母新殿藥房','拱頂畫著花葉，木櫃上一排瓷罐，只有一罐裝著糖。'],
-  ['shore','月影海岸・漲潮','日本・宮島嚴島神社','水漫過沙洲，鳥居下只剩一條搖晃的光。'],
-  ['lowtide','月影海岸・退潮','日本・宮島潮間帶','踏著露出的沙洲，穿過鳥居就能找到潮汐洞窟。'],
-  ['island','霧海外島','法羅群島・加薩達魯爾村','屋頂長滿青草，瀑布從崖邊一路落進海裡。']
- ];
- return '<p>霧汐鎮的六張風景明信片</p>'+views.map(([view,label,from,note])=>
-  '<figure class="postcard"><img loading="lazy" src="assets/'+view+'.webp" alt="'+label+'"><figcaption><b>'+label+'</b><small>'+from+'</small>'+note+'</figcaption></figure>'
- ).join('')+btn('回手帳','book','full green');
+ const special={shore:'月影海岸・漲潮',lowtide:'月影海岸・退潮',cavern:'潮汐洞窟'};
+ return '<p>霧汐鎮的風景明信片</p>'+Object.entries(scenicViews).map(([view,[,from,note]])=>{
+  const label=special[view]||places[landscapes.indexOf(view)];
+  return '<figure class="postcard"><img loading="lazy" src="assets/'+view+'.webp?v=coast1" alt="'+label+'"><figcaption><b>'+label+'</b><small>靈感來自 '+from+'</small>'+note+'</figcaption></figure>';
+ }).join('')+btn('回手帳','book','full green');
 }
 function venue(s){
  const p=s.trip.place,late=!fits(s,1),stamp='<p>✓ 今日已完成</p>';
@@ -173,7 +180,7 @@ function venue(s){
 }
 const fieldSpecials=(s,i)=>availableWilds(s,i).map(j=>wilds[j][0]).join('、');
 function townPage(s){
- const points=[[34,73],[82,26],[16,28],[49,53],[17,53],[51,23],[81,53],[23,92],[81,89]];
+ const points=[[34,73],[82,26],[16,28],[49,53],[17,53],[51,23],[81,53],[20,94],[81,95]];
  const pins=points.map(([x,y],i)=>{
   const home=i===3,ok=home||fits(s,travel[i]*2);
   return '<button class="pin '+(home?'homePin':'')+'" data-cmd="'+(home?'close':'visit '+i)+'" '+(ok?'':'disabled')+' style="left:'+x+'%;top:'+y+'%">'+(home?'月光藥房':places[i])+'</button>';
