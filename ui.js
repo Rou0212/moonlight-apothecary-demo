@@ -50,10 +50,11 @@ function expressiveFace(face,mood,size=96){
  return '<span class="face'+(tone?' mood-'+tone:'')+'">'+faceIcon(portraitId,size)+
   (tone?'<span class="emote" aria-hidden="true">'+emotes[tone]+'</span>':'')+'</span>';
 }
-// Revision only for corrected illustrations; old cached versions must not
-// override the current canonical character designs.
-const cgUrl=pic=>'assets/cg/'+pic+'.webp'+(pic==='bread06'?'?v=continuity1':'');
-const atlasUrl=sheet=>'assets/story12/'+sheet+'.webp'+(sheet==='fisher'?'?v=continuity1':'');
+// Bump the art revision with a new collection so live scenes, preloads
+// and replay in the journal always display the same illustrations.
+const artRevision='?v=look2';
+const cgUrl=pic=>'assets/cg/'+pic+'.webp'+artRevision;
+const atlasUrl=sheet=>'assets/story12/'+sheet+'.webp'+artRevision;
 function artImage(pic,kind='pathArt'){
  if(!Object.hasOwn(illustrations,pic))return '';
  const atlas=story12Atlas[pic];

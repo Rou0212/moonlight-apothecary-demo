@@ -16,7 +16,7 @@
 .street .firstWalker{--stride:1;--raincloth:#a44b3c}
 .street .strolling{animation:streetWalk var(--pace)}
 .street .strolling .sprite{background-image:none;animation:streetBob var(--pace)}
-.street .strolling .sprite:before,.street .stepLeft,.street .stepRight{position:absolute;inset:0;display:block;content:"";background-image:url("assets/cast.webp");background-size:inherit;background-position:inherit}
+.street .strolling .sprite:before,.street .stepLeft,.street .stepRight{position:absolute;inset:0;display:block;content:"";background-image:url("assets/cast.webp?v=look2");background-size:inherit;background-position:inherit}
 .street .strolling .sprite:before{clip-path:inset(0 0 18%)}
 .street .stepLeft{clip-path:inset(81% 50% 0 0);animation:leftBoot var(--pace)}
 .street .stepRight{clip-path:inset(81% 0 0 50%);animation:rightBoot var(--pace)}
