@@ -50,7 +50,7 @@ function toggleSound(){
 const money=n=>n.toLocaleString('en-US');
 const tile=(i,size=48,item=false)=>item&&i>=9?`<span class="tile item friendshipIcon" style="--sz:${size}px;background-image:url(assets/lesson-pixel-${i}.webp);background-size:100% 100%"></span>`:`<span class="tile ${item?'item':''}" aria-hidden="true" style="--sz:${size}px;background-position:${i%3*50}% ${Math.floor(i/3)*50}%"></span>`;
 const btn=(label,cmd,cls='',off=false)=>`<button class="${cls}" data-cmd="${cmd}" ${off?'disabled':''}>${label}</button>`;
-const sound=()=>`<button class="sound ${music?'':'muted'}" aria-label="${music?'關閉':'開啟'}音樂與音效" title="音樂與音效" data-cmd="sound">音效</button>`;
+const sound=()=>`<button class="sound ${music?'':'muted'}" aria-label="${music?'關閉':'開啟'}音樂與音效" title="音樂與音效" data-cmd="sound">♫</button>`;
 const styleButton=()=>btn(pixel?'切換手繪店景':'切換像素店景','style','styleChoice');
 
 function expressiveFace(face,mood,size=96){
