@@ -4,13 +4,13 @@ document.querySelector('#lights').innerHTML=Array.from({length:25},(_,i)=>
  '<i style="left:'+((i*37)%100)+'%;top:'+(32+i*29%50)+'%;animation-delay:-'+i*.71+'s"></i>').join('');
 const storageKey='mistport-v1';
 let bookmark=null;
-let game=null, panel='', message='', saved=true, archive=[], resume=null,pixel=true;
+let game=null, panel='', message='', saved=true, archive=[], resume=null,pixel=false;
 try{
  const stored=JSON.parse(localStorage.getItem(storageKey)||'null');
  if(stored){
   bookmark=stored.bookmark||null;
   resume=restore(stored.game);
-  archive=stored.archive||[];pixel=stored.pixel??true;
+  archive=stored.archive||[];pixel=stored.pixel??false;
   if(stored.shelfMemory)Object.assign(shelfMemory,stored.shelfMemory);
   restoreDiary(resume);
   rememberYear(resume);
@@ -71,14 +71,13 @@ function artImage(pic,kind='pathArt'){
  return '<img class="'+kind+'" '+(kind==='cg'?'fetchpriority="high"':'loading="lazy"')+' src="'+cgUrl(pic)+'" alt="'+illustrations[pic]+'">';
 }
 function taleCard(s,text,pic,actions=''){
- const [speaker,title,,receipt]=s.queue[0],p=s.trip?.place;
- const landscape=p===7&&ebb(s)?'shore lowtide':landscapes[p]||'doorway';
+ const [speaker,title,,receipt]=s.queue[0];
  const cg=artImage(pic,'cg'),detail=detailPages.has(shotKey(title,text));
  const catShot=anlinTitles.has(title);
  const angle=catShot?' catCut ':'';
  const portrait=catShot&&speaker!==narrator?expressiveFace(speaker,readMood(s.queue[0][2])[0],64):'';
  const media=cg?'<span class="storyLens'+angle+'" data-shot="'+pic+'">'+cg+sceneFx(pic,detail)+'</span>':
-  '<span class="view '+landscape+' light'+phase(s.hour)+'"></span>';
+  paintedView(s);
  const style='tale'+(cg?' artwork':'');
  const open=actions?'<section role="dialog" aria-label="'+title+'" class="'+style+' withReplies">':
   '<button class="'+style+'" data-cmd="next">';
@@ -194,13 +193,11 @@ function calendar(s){
 }
 const lateFair=s=>s?.closing&&fairs.some(f=>f.night&&f.title===s.queue[0]?.[1]);
 function gathering(s,f){
- const [face,title,line]=s.queue[0],who=faces.indexOf(face);
+ const [face,title,line]=s.queue[0];
  const [mood,words]=readMood(line),step=f.lines.length-s.queue.filter(item=>item[1]===f.title).length+1;
  const confetti=Array.from({length:18},(_,j)=>'<i style="left:'+((j*37+2)%99)+'%;animation-delay:-'+(j*1.63)+'s"></i>').join('');
- const figure=who===7?'<span class="sprite fisherSprite"></span>':sprite(who===-1?7:who);
- return '<section class="gather view '+f.view+' season'+f.m+'"><div class="sprinkle" aria-hidden="true">'+confetti+'</div>'+
+ return '<section class="gather season'+f.m+'">'+paintedView(s,festivalPaint[f.m])+'<div class="sprinkle" aria-hidden="true">'+confetti+'</div>'+
  '<div class="festTitle badge"><small>'+f.m+' 月 2 日　霧汐鎮</small><h2>✦ '+title+' ✦</h2><small>'+recipes[f.k][0]+'・開店加購最多 3 瓶</small></div>'+
- '<div class="guest">'+figure+'</div>'+
  btn(expressiveFace(face,mood,108)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+step+' / '+f.lines.length+'</small><p>'+words+'</p>'+(step===f.lines.length?'<small>收到「'+f.token+'」</small>':'')+'</div><span>▸</span>','next','dialog')+'</section>';
 }
 function notice(s){
@@ -262,7 +259,7 @@ function kelpRow(s){
 }
 function fisherPage(s){
  return `<div class="fisherCard">
-  <div class="catchArt"><img src="assets/zhan.webp" alt="阿湛坐在魚箱上，手裡拿著一瓶潮眠藻"><span class="sprite fisherSprite" aria-hidden="true"></span></div>
+  <div class="catchArt"><img src="assets/zhan.webp" alt="阿湛坐在魚箱上，手裡拿著一瓶潮眠藻"></div>
   <h3>阿湛　<small>港口漁夫　♥ ${hearts(s,fisher)}/5</small></h3>
   <p>「我在等魚下班。牠下班了，我也就能回家。」</p>
   <div>阿湛嫌搬魚要來回跑六趟，乾脆一次扛三箱。省下來的時間，他全拿去坐在碼頭看浮標。小壯知道，挨著他坐就有魚吃。</div>
@@ -510,11 +507,10 @@ function brewEffect(i){
  app.innerHTML='<div class="shade mixing" role="status"><div class="badge"><div class="kettle" style="--liquid:'+recipes[i][5]+'">'+tile(7,98)+'<i></i><i></i><i></i><i></i></div>正在調製'+recipes[i][0]+'…</div></div>';
  setTimeout(()=>{brewing=false;render()},850);
 }
-function render(){
+function render(reason=''){
  stopWalking?.();
  groupIllustration(game);
- document.querySelector('main').classList.toggle('pixel',pixel);
- const s=game;
+ const s=game,mode=stageFor(s,panel,chat);
  scene.hidden=!!s?.trip||['map','directory'].includes(panel)||lateFair(s)||!!(s&&s.queue.length&&festival(s)?.title===s.queue[0][1]);
  document.querySelector('#lights').hidden=scene.hidden;
  document.querySelector('#signature').textContent=s&&s.turn<yearDays?'店舖評價 '+s.reputation+'　✦　訂單 '+s.orders+'/12':'霧汐鎮　✦　月光藥房';
@@ -524,8 +520,7 @@ function render(){
   const [title,body]=contents(s);
   html='<div inert>'+html+'</div><div class="shade" id="backdrop"><section role="dialog" aria-label="'+title+'" class="panel"><div class="line"><h2>'+title+'</h2>'+btn('×','close','close')+'</div>'+growthHint(s,panel)+body+'</section></div>';
  }
- app.innerHTML=html;
- if(panel==='map')mountWalk(s);
+ drawStage(html,s,mode,reason);
  if(panel==='craft')updateCraft(s);
  // Fetch just the next illustration while the player reads the current line.
  if(!panel&&s?.queue.length>1){
@@ -704,7 +699,7 @@ function command(cmd){
   if(key==='brew'){brewEffect(i);return}
   if(sale.sold!=null){sellEffect(sale);return}
  }
- render();
+ render(key);
  if(panel&&prev===panel&&panel!=='bottle'&&app.querySelector('.panel'))app.querySelector('.panel').scrollTop=scroll;
 }
 app.addEventListener('click',e=>{

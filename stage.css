@@ -1,0 +1,167 @@
+/* The walking layer is deliberately crisp. Painted portraits and the
+   narration layer must never inherit nearest-neighbour interpolation. */
+.roam .walkLand,.roam .heroFeet,.roam .passer .sprite,.street .sprite,
+.outing:not(.talking) .panorama,.town .district,.town .destination .view{image-rendering:pixelated}
+.talking,.gather,.dialog,.storyShade,.paintedView,.conversation,.panel,.face{image-rendering:auto}
+.outing.talking,.gather{
+ background:radial-gradient(ellipse at 50% 34%,#dfbd87,#906e70 46%,#27364a 98%);
+ overflow:hidden;
+}
+.paintedView{display:block;position:absolute;inset:0;background-position:center 42%;background-size:cover;pointer-events:none}
+.talking>.paintedView,.gather>.paintedView{z-index:-2}
+.talking>.paintedView:after,.gather>.paintedView:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(180deg,#1c193252,transparent 21%,transparent 52%,#142039a8),radial-gradient(ellipse at 50% 42%,transparent 42%,#20173350);
+}
+.talking.light2>.paintedView:after{background:linear-gradient(#27244255,transparent 42%,#151632bf)}
+.talking .conversation{
+ background:linear-gradient(115deg,#262541fa,#17233afc 80%);
+ box-shadow:0 8px 34px #14112950,inset 0 0 0 4px #231e3a,inset 0 0 0 5px #ddbd7654;
+ border-color:#e0c490;border-radius:20px;max-height:calc(100% - 2 * var(--padding));
+ overflow:auto;overscroll-behavior:contain;
+}
+.talking .conversation .face{--portrait:clamp(106px,17dvh,142px)}
+.conversation .face>.headshot,.conversation .face>.tile{box-shadow:0 0 0 2px #facb79,0 0 0 5px #43354b,0 0 0 6px #d3b0747a}
+.talking .words strong{letter-spacing:.08em;font-family:"Songti TC","Noto Serif TC",serif;font-weight:bold}
+.talking .words p{color:#fff8ec}
+@media(max-width:700px){
+ .outing.talking,.gather{background:#202139}
+ .talking>.paintedView,.gather>.paintedView{bottom:11%;background-position:50% 36%;-webkit-mask-image:linear-gradient(black 70%,transparent);mask-image:linear-gradient(black 70%,transparent)}
+ .talking .conversation{grid-template-columns:66px minmax(0,1fr);padding:19px 19px 16px;gap:12px 16px;max-height:78%}
+ .talking .conversation .face{--portrait:66px}
+ .talking .words strong{font-size:20px}
+ .talking .words p{font-size:16px;line-height:1.6}
+ .talking .answers button{min-height:40px}
+}
+@media(max-height:560px){
+ .talking .conversation{padding:13px 16px;max-height:90%}
+ .talking .conversation .face{--portrait:58px}
+}
+/* The previous screen stays in place until the hop has landed. Keep the
+   same origin when the speaker is approached via keyboard or the joystick. */
+.focusHold{z-index:9;pointer-events:none;animation:approach .46s cubic-bezier(.37,.04,.35,1) both}
+.focusHold .street *,.focusHold .street .avatar:before{animation-play-state:paused!important}
+.focusHold .arrival,.focusHold .tripbar,.focusHold .tripLoot,.focusHold .nametag,.focusHold .streetLine,
+.focusHold .walkBar,.focusHold .walkHint,.focusHold .walkStick,.focusHold .walkPin small,.focusHold .townSign{
+ animation:putAway .14s ease-in forwards!important;
+}
+@keyframes putAway{to{opacity:0}}
+.focusHold .responding{z-index:4}
+.focusHold .responding .streetLine,.focusHold .responding .snooze{visibility:hidden}
+.focusHold .responding .avatar,.focusHold .responding.passer .sprite{
+ animation:helloHop .29s ease-out both!important;transform-origin:50% 95%;
+}
+.focusHold .responding:after{
+ content:"!";position:absolute;left:50%;bottom:100%;width:25px;height:25px;margin-left:-13px;
+ background:#fff6d5;color:#773d32;border:2px solid #bc813b;border-radius:50% 50% 50% 5px;
+ box-shadow:0 2px 0 #45283f77;font:bold 20px/25px Georgia,serif;
+ animation:helloMark .38s both ease-out;
+}
+@keyframes helloHop{
+ 0%,100%{transform:none}12%{transform:scale(1.035,.94)}
+ 46%{transform:translateY(-13px) scale(.98,1.035)}78%{transform:scale(1.04,.95)}
+}
+@keyframes helloMark{
+ from{opacity:0;transform:translateY(5px) scale(.45)}
+ 30%,64%{opacity:1;transform:translateY(-16px) rotate(-7deg)}
+ to{opacity:0;transform:translateY(-22px)}
+}
+@keyframes approach{
+ 0%{opacity:1;transform:scale(1)}
+ 42%{opacity:1;transform:scale(1.035)}
+ to{opacity:0;transform:scale(1.16)}
+}
+.fromSpeaker{--beatDelay:.19s}
+.fromStory{--beatDelay:0s}
+.fromSpeaker .conversation,.fromStory .conversation,.fromStory .tale,.fromStory .dialog,.fromStory.dialog,.fromStory .panel{
+ animation:openCard .31s cubic-bezier(.16,.82,.28,1) var(--beatDelay) backwards;
+}
+.fromStory .dialog,.fromStory.dialog{--initialX:-50%}
+.fromSpeaker>.arrival{animation:restoreTitle .17s .25s backwards}
+@keyframes restoreTitle{from{opacity:0;visibility:hidden}}
+.fromSpeaker>.paintedView,.fromStory>.paintedView{animation:nearView .57s cubic-bezier(.23,.71,.37,1) backwards}
+@keyframes openCard{
+ from{opacity:0;visibility:hidden;transform:translate(var(--initialX,0%),42px)}
+ to{opacity:1;transform:translate(var(--initialX,0%),0)}
+}
+@keyframes nearView{from{transform:scale(1.05)}to{transform:none}}
+@supports not (translate:-50% 0){
+ .fromSpeaker .conversation,.fromStory .conversation{--initialX:-50%}
+ .festTitle{transform:translateX(-50%)}
+ .street .sprite{height:var(--size)}
+}
+/* Mist is painted before the first map request completes. The real map sits
+   behind it, already decoded and positioned, when the two banks part. */
+.roam,.roam .walkLand{background-color:#597d7b}
+.roam .walkLand{background-image:none}
+.townPaper{display:block;position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}
+.townMist{
+ --mist:#d9e6d7;--glow:#ffefc6;--water:#507d88;--depth:#203b55;
+ --duration:.57s;position:absolute;inset:0;overflow:hidden;z-index:10;isolation:isolate;
+ display:grid;place-items:center;text-align:center;color:#fff7d1;
+ background:radial-gradient(ellipse at 53% 90%,var(--water),var(--depth) 80%);
+}
+.townMist.sky1{--mist:#e5c9c1;--glow:#ffe5af;--water:#9b7788;--depth:#273754}
+.townMist.sky2{--mist:#b4c5d6;--glow:#ffefd0;--water:#485477;--depth:#1d2949}
+.townMist:before{
+ content:"";position:absolute;inset:0;z-index:-2;opacity:.75;
+ background:radial-gradient(ellipse at 50% 58%,#ffffed25,transparent 43%),
+  radial-gradient(circle at 31% 32%,var(--glow) 1px,transparent 2px),
+  radial-gradient(circle at 69% 27%,var(--glow) 1px,transparent 2px),
+  radial-gradient(circle at 64% 59%,var(--glow) 1.2px,transparent 2px);
+}
+.fogBank{position:absolute;inset:-16% 30% -20% -50%;pointer-events:none;z-index:-1;opacity:.71;
+ background:radial-gradient(ellipse 48% 31% at 46% 42%,var(--mist),transparent 97%),
+ radial-gradient(ellipse 33% 21% at 66% 73%,var(--mist),transparent 98%),
+ radial-gradient(ellipse 48% 25% at 29% 90%,var(--glow),transparent),
+ radial-gradient(ellipse 55% 28% at 40% 7%,var(--water),transparent);
+ animation:shoreBreeze 4.8s ease-in-out alternate infinite;
+}
+.fogBank.east{inset:-23% -50% -8% 30%;--mirror:-1;animation-delay:-2s;transform:scaleX(-1)}
+@keyframes shoreBreeze{
+ from{transform:scaleX(var(--mirror,1)) translateX(-2%)}
+ to{transform:scaleX(var(--mirror,1)) translate(7%,4%)}
+}
+.mistShore{position:absolute;z-index:-2;bottom:2%;right:0;width:100%;height:auto;color:var(--depth);opacity:.62}
+@media(max-aspect-ratio:4/5){.mistShore{width:143%;right:-12%}}
+@media(min-aspect-ratio:16/9){.mistShore{width:75%;bottom:0}}
+.mistCenter{width:min(96%,460px);text-shadow:0 2px 8px #112638cc;position:relative;top:-2%}
+.northStar{
+ margin:0 auto 18px;position:relative;display:grid;place-items:center;
+ width:62px;height:62px;border:1px solid #fff3cfbf;border-radius:50%;
+ box-shadow:inset 0 0 0 4px #243c5926,0 0 30px #fff8c33d;color:#fff6cd;
+}
+.northStar:before{
+ content:"";position:absolute;inset:5px;border:1px dashed #ffeab5a1;border-radius:50%;
+ animation:compassRose 22s linear infinite;
+}
+.northStar i{font:normal 42px/1 Georgia,serif;filter:drop-shadow(0 0 7px #fff0a3b0)}
+@keyframes compassRose{to{transform:rotate(1turn)}}
+.mistCenter strong{font:600 26px/1.4 "Songti TC","Noto Serif TC","PMingLiU",serif;letter-spacing:.22em;padding-left:.22em}
+.mistCenter strong:before,.mistCenter strong:after{content:"";display:inline-block;width:32px;height:1px;background:currentColor;vertical-align:middle;margin:0 15px;opacity:.7}
+.mistStatus,.mistActions{visibility:hidden;position:absolute;width:100%;left:0;top:calc(100% + 8px);color:#fffcec;font-size:14px}
+.mistActions{top:calc(100% + 42px);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mistActions button{border-radius:32px;padding:9px 17px;min-height:42px;background:#23334deb;color:#fff5d6;font-size:15px}
+.takingTime .mistActions,.takingTime .mistStatus{visibility:visible}
+.takingTime .mistCenter{top:-6%}
+.townMist.brief{--duration:.21s}
+.townMist.brief:not(.takingTime) .mistCenter{visibility:hidden}
+.townMist.clearing{animation:liftMist var(--duration) ease-out both;pointer-events:none}
+.clearing .fogBank{animation:partFog var(--duration) cubic-bezier(.3,.03,.2,.97) both}
+.clearing .mistCenter{animation:clearStar var(--duration) ease-in both}
+@keyframes partFog{
+ from{transform:scaleX(var(--mirror,1))}
+ to{transform:scaleX(var(--mirror,1)) translate(-63%,-6%)}
+}
+@keyframes liftMist{0%,12%{opacity:1}to{opacity:0}}
+@keyframes clearStar{0%,20%{opacity:1}70%,100%{opacity:0;transform:scale(1.08)}}
+@media(max-height:400px){
+ .takingTime .mistCenter{top:-10%}
+ .northStar{width:44px;height:44px;margin-bottom:7px}
+ .northStar i{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+ .focusHold,.townMist.clearing{display:none}
+ .townMist *,.fromStory .panel,.fromStory.dialog,.fromStory .dialog,.fromStory .tale,.fromStory .conversation,.fromSpeaker .conversation,
+ .fromSpeaker>.paintedView,.fromStory>.paintedView,.dialog p,.words p{animation:none!important}
+}

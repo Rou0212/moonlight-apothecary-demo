@@ -5,8 +5,7 @@ const walkersAt=[
  [[495,222]],[[782,498]],[],[]
 ];
 function walkPage(s){
- const art=['town','town-sunset','town-star'][phase(s.hour)];
- return `<section class="roam" aria-label="霧汐鎮" style="--land:url('assets/${art}.webp?v=coast1')">
+ return `<section class="roam" aria-label="霧汐鎮" style="--land:url('${townImage(s)}')">
  <div class="walkCamera"><div class="walkLand">
  <div class="walkPins"></div><div class="walkGoal" hidden></div>
  <div class="heroFeet"><i></i></div></div></div>
@@ -21,7 +20,7 @@ function walkPage(s){
  <button class="atlasSwitch" data-walk="origins" aria-pressed="false">實景靈感</button>
  </section>`;
 }
-function mountWalk(s){
+function mountWalk(s,arrival=true){
  const root=app.querySelector('.roam'),$=q=>root.querySelector(q);
  const land=$('.walkLand'),pinBox=$('.walkPins'),hero=$('.heroFeet'),art=hero.firstChild;
  const hint=$('.walkHint'),goal=$('.walkGoal'),stick=$('.walkStick');
@@ -35,6 +34,7 @@ function mountWalk(s){
  function pin(a,b,html,label,data,cls){
   const el=document.createElement('button');
   el.className='walkPin '+cls;el.innerHTML=html;el.setAttribute('aria-label',label);
+  if(data.k!=null)el.dataset.actor=data.k;
   el.dataset.walk='go';el.dataset.pin=pins.length;
   pinBox.append(el);put(el,a,b);
   pins.push({el,a,b,label,...data});
@@ -113,11 +113,13 @@ function mountWalk(s){
   if(focus&&Math.hypot(x-focus.a,y-focus.b)<54)match=focus;
   if(near!==match||!hint.innerHTML){
    near?.el.classList.remove('near');near=match;near?.el.classList.add('near');
+   if(near?.k!=null)warmConversation({...projected(s,near.i),trip:{place:near.i}},near.k);
    hint.innerHTML=describe(near);
   }
  }
  function moveTo(a,b,p=null){
   resetMove();focus=p;
+  if(p?.k!=null)warmConversation({...projected(s,p.i),trip:{place:p.i}},p.k);
   path=ground.route([x,y],[a,b]);
   if(p?.k!=null)while(path.length&&Math.hypot(path.at(-1)[0]-a,path.at(-1)[1]-b)<40)path.pop();
   if(path.length){goal.hidden=false;put(goal,...path.at(-1))}
@@ -164,7 +166,7 @@ function mountWalk(s){
  stick.onlostpointercapture=()=>{drag=null;stick.firstChild.style.transform='';axis=[0,0];stick.classList.remove('held')};
  const directionKeys={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
  window.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(root.hasAttribute('inert')||e.altKey||e.ctrlKey||e.metaKey)return;
   const k=e.key.toLowerCase();
   if(Object.hasOwn(directionKeys,k)){
    e.preventDefault();keys.add(k);path=[];focus=null;goal.hidden=true;
@@ -213,5 +215,6 @@ function mountWalk(s){
  }
  pinsInit();resize();refresh();rememberPos();flush();
  frame=requestAnimationFrame(loop);
- stopWalking=()=>{ctrl.abort();cancelAnimationFrame(frame);stopWalking=null};
+ const clearMist=partMist(root,s,arrival);
+ stopWalking=()=>{clearMist();ctrl.abort();cancelAnimationFrame(frame);stopWalking=null};
 }

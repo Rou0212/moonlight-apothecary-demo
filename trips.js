@@ -217,9 +217,8 @@ const sprite=k=>`<span aria-hidden="true" class="sprite" style="background-posit
 function personButton(s,k,idx,scene){
  const star=fits(s,1)&&sideStory(s,s.trip.place,k),short=heartsShort(s,actors.indexOf(k));
  const n=people[k].name,tip=short?'再 '+short+' 顆心開啟下一章':'';
- const speaking=s.queue.length?s.trip.actor===k:chat?.id===k;
  const pose=streetPose(scene,k,idx);
- return `<button class="resident r${k} ${star?'storyStar':''} ${speaking?'speaking':''} ${pose.kind}" aria-label="和${n}對話${star?'，有新故事':tip}" data-cmd="talk ${k}" style="${pose.position}">
+ return `<button class="resident r${k} ${star?'storyStar':''} ${pose.kind}" aria-label="和${n}對話${star?'，有新故事':tip}" data-cmd="talk ${k}" data-actor="${k}" style="${pose.position}">
  <span class="avatar" aria-hidden="true">${pose.art}</span>
  <span class="nametag">${star?'✦ ':''}${n}${short?' <small title="'+tip+'">差 '+short+' ♥</small>':''}</span></button>`;
 }
@@ -277,18 +276,23 @@ function speak(s){
   <div class="answers">${progress?btn('✦ '+progress[1]+'　🕐 1h'+(progress[5].some(a=>a.extra)?(fits(s,3)?'（可多陪 2h）':'（多陪 2h 需 17:00 抵達）'):''),'beginStory '+k,'gold',!fits(s,1)):''}${conversationActions(s,k,topic)}</div></div></section>`;
 }
 function outing(s){
- const i=s.trip.place, active=s.queue.length||chat;
+ const i=s.trip.place;
+ const location='<div class="badge"><h2>'+storyPlace(i)+'</h2><small>'+dateLine(s)+'・'+skyLabel(s)+'</small></div>';
+ if(s.queue.length||chat){
+  return '<section class="outing talking light'+phase(s.hour)+'">'+paintedView(s)+
+   '<div class="arrival">'+location+sound()+'</div>'+speak(s)+'</section>';
+ }
  const star=fits(s,1)?storiesAt(s,i):[];
  const guest=star.filter(k=>!present(s,i).includes(k)).map(k=>btn('✦ 找'+people[k].name+'　🕐 1h','guest '+k,'meetLink')).join('');
  const tracking=s.trip.recipe;
  const status=tracking==null?'':recipes[tracking][0]+(missing(s,tracking).length?'還缺'+shortageText(s,tracking):'已備齊');
- const stand=i===0&&!active?btn(s.hour<17?'材料攤':'已收攤','market','stallBtn',s.hour>=17):'';
+ const stand=i===0?btn(s.hour<17?'材料攤':'已收攤','market','stallBtn',s.hour>=17):'';
  const locals=present(s,i).filter(k=>people[k]),scene=streetScene(s,locals);
  const crowd=locals.map((k,idx)=>personButton(s,k,idx,scene)).join('');
- return `<section class="outing ${i===7&&ebb(s)?'shore lowtide':landscapes[i]} season-${seasonOf(s)} light${phase(s.hour)} ${active?'talking':''}">
+ return `<section class="outing ${i===7&&ebb(s)?'shore lowtide':landscapes[i]} season-${seasonOf(s)} light${phase(s.hour)}">
  <div class="view panorama"></div><div class="sky"></div><div class="specks" aria-hidden="true"></div>${atmosphere(s,i)}
- <div class="arrival"><div class="badge"><h2>${storyPlace(i)}</h2><small>${dateLine(s)}・${skyLabel(s)}</small></div>${stand}${sound()}</div>
- <div class="crowd street ${scene.kind}" ${active?'inert':''}>${crowd}</div>
- ${active?speak(s):fieldBar(s,i,status,guest,star)}
+ <div class="arrival">${location}${stand}${sound()}</div>
+ <div class="crowd street ${scene.kind}">${crowd}</div>
+ ${fieldBar(s,i,status,guest,star)}
  </section>`;
 }
