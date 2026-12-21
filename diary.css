@@ -1,10 +1,8 @@
 .panel .minor{font-size:14px;line-height:1.6;color:#674c3f;margin:4px 0 13px}
-.panel .duoOpen,.panel .aimLink,.final .aimLink{background:#284d50;color:#fff5cd;border:1px solid #cb9b58;margin:0 0 10px;min-height:46px}
-.panel .duoOpen{background:#704152}
+.panel .duoOpen,.panel .aimLink,.final .aimLink{margin:0 0 10px;min-height:46px}
 .panel .aimLink small,.final .aimLink small,.panel .duoChoice small,.panel button[data-cmd=doorTimeHelp] small{display:block;color:#fff1c4;letter-spacing:.02em;font-size:13px;margin-top:3px}
 .panel button[data-cmd=doorTimeHelp]{margin-top:12px}
-.panel .pairCard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;letter-spacing:normal;padding:12px;margin:9px 0;background:#faedcf;border:1px solid #d7b97e}
-.panel .pairCard.ready{background:#f1f4df;border-color:#77967c}
+.panel .pairCard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;letter-spacing:normal;padding:12px;margin:9px 0}
 .panel .pairCard:disabled{background:#f1e8d6;color:#6b5d50;opacity:1;box-shadow:none}
 .pairCard .duoFaces{flex:none;display:flex;align-items:center}
 .pairCard .record,.duoLine>.record{width:47px;height:47px;flex:none;border:2px solid #f4d394;box-shadow:0 1px 2px #543a4126}
@@ -22,7 +20,6 @@
 .panel .entryCard .full{padding:8px 6px;margin:6px 0 0;letter-spacing:0}
 .careerRow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px dashed #c8a473;gap:8px}
 .careerRow>button{min-height:42px;letter-spacing:0;font-size:14px}
-.answers .skillAsk{background:#22575b;color:#fff5c5;border-color:#c5b87c}
 .growthEnd div+div{margin-top:10px}.growthEnd>small{color:#c9eade}
 .panel .journal .duoLine{padding:0 6px}
 .final .aimLink{margin-top:5px}

@@ -13,11 +13,11 @@ function walkPage(s){
  <div class="walkTitle"><div><b>霧汐鎮</b>
  <small>${dateLine(s)+'・'+weather(s)}</small></div></div>
  <div class="walkTools">
- <button data-walk="zoom">全圖</button>${btn('快選','directory')}
- ${btn('回藥房','close','gold')}</div></div>
+ <button class="uiButton standard" data-walk="zoom">全圖</button>${btn('快選','directory')}
+ ${btn('回藥房','close','primary')}</div></div>
  <div class="walkStick" aria-hidden="true"><i></i></div>
  <div class="walkHint" role="status"></div>
- <button class="atlasSwitch" data-walk="origins" aria-pressed="false">實景靈感</button>
+ <button class="atlasSwitch uiButton standard" data-walk="origins" aria-pressed="false">實景靈感</button>
  </section>`;
 }
 function mountWalk(s,arrival=true){
@@ -46,7 +46,7 @@ function mountWalk(s,arrival=true){
     const star=i!==3&&fits(s,travel[i]*2+1)&&storiesAt(at,i).length;
     const view=scenicViews[landscapes[i]];
     const caption='<span>'+(star?'有新故事・':'')+label+'</span>'+(view?'<span class="realPlace">'+view[0]+'</span>':'');
-    pin(u,v,caption,label,{i,a,b,view},'townSign'+(star?' storyHere':'')+(i===3?' myHouse':''));
+    pin(u,v,caption,label,{i,a,b,view},'townSign'+(suggestStop(s,i)?' suggestedStop':'')+(star?' storyHere':'')+(i===3?' myHouse':''));
     if(i===3)continue;
     for(const [idx,k] of present(at,i).entries()){
      if(locals.has(k))continue;
@@ -97,11 +97,11 @@ function mountWalk(s,arrival=true){
  }
  function describe(p){
   if(!p)return '<small>'+(matchMedia('(pointer:coarse)').matches?'點地或拖搖桿移動':'點地走路　E 互動')+'</small>';
-  if(p.i===3)return btn('進入藥房','close','gold');
+  if(p.i===3)return btn('進入藥房','close','primary');
   const ok=fits(s,2*travel[p.i]);
   const label=(p.k!=null?'找'+p.label:p.i===8?'搭船去外島':'前往'+p.label);
   const preview=projected(s,p.i),info=fieldSpecials(preview,p.i)||goods(p.i)||venueHints[p.i]||'';
-  return '<small>'+info+'</small>'+btn(label+' · '+(ok?'單程 '+travel[p.i]+'h':'時間不足'),p.k!=null?'streetTalk '+(p.i*10+p.k):'visit '+p.i,'gold',!ok);
+  return '<small>'+info+'</small>'+btn(label+' · '+(ok?'單程 '+travel[p.i]+'h':'時間不足'),p.k!=null?'streetTalk '+(p.i*10+p.k):'visit '+p.i,'primary',!ok);
  }
  function refresh(){
   let match=null,best=58;

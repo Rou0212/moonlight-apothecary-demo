@@ -25,10 +25,10 @@ function handRecord(s,i){
   '<small>'+ingredients[first][0]+'先下鍋 ・ '+grindNames[grind]+' ・ 晴天'+flameNames[heat]+' ・ '+stirNames[stir]+'</small></div>';
 }
 function handActions(s,i){
- if(!fits(s,2)||i===8)return btn(!fits(s,2)?'時間不足':'點燈<br>2 小時','brew '+i,'green',!fits(s,2));
- const craft=btn('手作'+(hasAroma(s,i)?'':''),'craft '+i);
+ if(!fits(s,2)||i===8)return btn(!fits(s,2)?'時間不足':'點燈<br>2 小時','brew '+i,'',!fits(s,2));
+ const craft=btn('手作','craft '+i);
  const quick=btn('快煉 '+amount(s,i)+' 瓶','brew '+i);
- return '<div class="brewPair">'+quick+(reveal(s,10)||hasAroma(s,i)?craft:'<details><summary>更多</summary>'+craft+'</details>')+'</div>';
+ return reveal(s,10)||hasAroma(s,i)?'<div class="brewPair">'+quick+craft+'</div>':quick;
 }
 function beginCraft(s,i){
  if(!handNotes[i]||!fits(s,2)||s.trip||s.queue.length||s.closing||!recipeReady(s,i)||missing(s,i).length)return false;
@@ -87,10 +87,10 @@ function craftHint(s,i,mix,show){
  const missing=mix.indexOf(null);
  if(show)return ingredients[first][0]+'先下・'+grindNames[grind]+'・'+flameNames[heat]+'・'+stirNames[spin];
  if(missing>=0)return [
-  '選一味打底，其餘材料會一起入鍋。',
+  '選擇先下鍋的材料',
   ['輕輕壓破就好，留住香氣。','磨到還能看見小顆粒。','磨得像細雪一樣。'][grind],
   ['讓鍋面安安靜靜的。','鍋邊冒出小泡泡就好。','火要夠旺，讓藥湯翻滾。'][heat],
-  (spin?'順':'逆')+'時針畫圈，或點下方箭頭。'
+  (spin?'順':'逆')+'時針畫圈，或按下方按鈕。'
  ][missing];
  if(mix[1]!==grind)return mix[1]>grind?'磨得太細了，試試粗一點。':'材料還有些硬，再磨細一點。';
  if(mix[2]!==heat)return mix[2]>heat?'火太旺了，試試轉小。':'鍋裡還不夠熱，試試添把火。';
@@ -105,7 +105,7 @@ function craftPage(s){
   '<div class="brewFeedback">'+btn('提示','handHint','craftHintBtn')+'<span class="brewHint" role="status"></span></div>'+
   options.map((values,step)=>'<div class="brewKnobs" role="group" aria-label="'+craftLabels[step]+'"><b>'+craftLabels[step]+'</b>'+
    values.map(([id,label])=>btn(label,'handTune '+(step*10+id),'craftDial')).join('')+'</div>').join('')+
-  '<div class="brewFinish"><div class="brewOdds"></div>'+btn('裝瓶','handCork','green',true)+'</div></div>';
+  '<div class="brewFinish"><div class="brewOdds"></div>'+btn('裝瓶','handCork','',true)+'</div></div>';
 }
 function updateCraft(s,step=-1){
  const bench=document.querySelector('.craftBench');
@@ -134,7 +134,7 @@ function updateCraft(s,step=-1){
  });
  const knock=milaChime(s,i)&&mix[2]===handTargets(s,i)[2];
  if(knock&&step===2){ping(86,.24,.08);ping(93,.23,.055,.13)}
- bench.querySelector('.brewHint').textContent=(knock?'米菈輕敲鍋沿。':brewDraft.inherited&&mix[0]===handNotes[i][1]?'首味已選。':'')+craftHint(s,i,mix,guide);
+ bench.querySelector('.brewHint').textContent=(knock?'米菈輕敲鍋沿。\n':brewDraft.inherited&&mix[0]===handNotes[i][1]?'首味已選。\n':'')+craftHint(s,i,mix,guide);
  const prompt=bench.querySelector('.craftHintBtn');
  prompt.textContent=guide?'收起':'提示';prompt.setAttribute('aria-pressed',String(guide));
  const stars=bench.querySelector('.potQuality');
@@ -142,7 +142,7 @@ function updateCraft(s,step=-1){
  stars.setAttribute('aria-label','手作 '+preview.grade+' 星');
  const odds=bench.querySelector('.brewOdds');
  const protection=preview.coal?'・餘燼炭':s.infusion&&baseRate(s,i)<100?'・花草露':s.kelp&&preview.chance<100?'・潮眠藻':'';
- odds.innerHTML='<b>成功 '+preview.chance+'%</b>'+protection+'<small>經驗 '+(9+preview.bonus)+' ・ 2 小時</small>';
+ odds.innerHTML='<b>成功 '+preview.chance+'%</b>'+protection+'<small>✨ '+(9+preview.bonus)+'　🕐 2h</small>';
  const finish=bench.querySelector('[data-cmd="handCork"]');
  finish.disabled=!done;
  finish.textContent=done?'裝瓶 × '+amount(s,i):'調製 '+mix.filter(k=>k!=null).length+' / 4';
@@ -153,9 +153,9 @@ function handReceipt(s){
  return '<div class="handReceipt"><div class="brewFlask">'+(r.ok?bottleArt(i,true):'<span>煉製失敗</span>')+'</div>'+
   '<strong>'+label+'</strong><div class="brewMarks">'+(r.ok?brewStars(r.grade):'餘燼炭 +1')+'</div>'+
   (r.special&&r.ok?'<p>'+aromaNotes[i]+'</p>':'')+
-  (r.found?'<p class="brewGift">首次記入圖鑑，星露 +1</p>':'')+
+  (r.found?'<p class="brewGift">首次記入圖鑑　💧＋1</p>':'')+
   '<small>'+(r.rescue?'潮眠藻救回 1 鍋<br>':'')+(r.ok?recipes[i][0]+' × '+r.count+' 入庫':'下次有風險的手作 ＋5%')+'　✨＋'+r.xp+'</small>'+
-  '<div class="albumNav">'+btn('回藥房','close')+btn('再煉一鍋','lab','green')+'</div></div>';
+  '<div class="albumNav">'+btn('回藥房','close')+btn('再煉一鍋','lab','')+'</div></div>';
 }
 // A half-turn over the cauldron is enough, even with a small phone screen.
 // Measure signed angular travel. Straight taps or scrolling do not set a stir.

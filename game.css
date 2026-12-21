@@ -21,7 +21,6 @@ button:enabled:hover{filter:brightness(1.15);transform:translateY(-2px)}
 button:active:enabled{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid #ef9e45;outline-offset:2px}
-.gold{background:linear-gradient(#ffe9aa,#edb964);color:#412833;box-shadow:0 2px 0 #976438,inset 0 0 0 3px #fff2cb80,0 3px 12px #21133944;border-color:#ffe3a4}
 .center{text-align:center}
 .flex,header,footer,.row,.line,.nav,.portraitBox{display:flex;align-items:center;gap:10px}
 .line,header{justify-content:space-between}
@@ -32,7 +31,7 @@ h1,h2,h3,.serif,footer button{font-family:"Noto Serif TC","PMingLiU","Songti TC"
 .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:end;flex-direction:column;padding-bottom:5vh;background:linear-gradient(transparent 45%,#120f2d44 55%,#110f2bef 96%);text-align:center}
 .cover h1{font-size:clamp(44px,min(7vw,10vh),105px);letter-spacing:.16em;text-indent:.16em;line-height:1.22;color:#fff2c7;text-shadow:0 3px 1px #613522,0 0 22px #381537,0 0 30px #1d152e}
 .subtitle{font-size:clamp(14px,2.1vh,22px);letter-spacing:.3em;color:#ffe4a7;text-shadow:0 1px 5px black;margin:1vh 0 3vh}
-.subtitle:before,.subtitle:after{content:'✧';margin:0 12px}
+
 .cover button{min-width:155px;font-size:18px;border-radius:32px;letter-spacing:.15em}
 header{position:absolute;top:18px;left:3%;width:94%;align-items:flex-start;pointer-events:none}
 header>*{pointer-events:auto}
@@ -54,7 +53,7 @@ footer button+button{border-left:1px solid #ebc78c4d;border-radius:0}
 .shade{position:absolute;inset:0;background:#15112759;display:flex;align-items:center;justify-content:flex-end;padding:2.5%;z-index:2}
 .panel{width:min(580px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--paper);border:3px solid #815341;outline:2px solid #f8d498;box-shadow:0 12px 55px #0a081878;border-radius:24px;padding:0 22px 22px;scrollbar-width:thin}
 .panel>.line:first-child{position:sticky;top:0;padding:15px 0;background:var(--paper);z-index:1;border-bottom:1px solid #d7b581;margin-bottom:12px}
-.panel button{background:#fffcf0;color:#64402c;border-color:#d4b98e;padding:8px 13px}
+.panel button{padding:8px 13px}
 .panel h2{font-size:24px;color:#553236;letter-spacing:.1em}
 .panel .close{font-size:22px;width:36px;height:36px;padding:0;line-height:1.2;border-radius:50%}
 .panel h3{margin:16px 0 6px;color:#22605e}
@@ -222,7 +221,7 @@ meter{width:100%;height:18px;accent-color:#136c61}
 .tripbar,.conversation{display:flex;position:absolute;bottom:var(--padding);left:50%;translate:-50% 0;width:min(94%,680px);align-items:center;gap:14px;padding:12px 18px}
 .tripbar .sprite{width:54px}
 .tripbar b,.tripbar small{display:block}
-.tripbar .gold{white-space:nowrap}
+.tripbar button{white-space:nowrap}
 .conversation{width:min(94%,850px);gap:22px;padding:20px 24px;background:#191a36fa}
 .headshot{width:clamp(90px,15dvh,134px);border-radius:50%;box-shadow:0 0 0 3px #f6d89a;flex:none;aspect-ratio:1;background:url('assets/faces.webp?v=look2') 0 0/700% 100%}
 .words{flex:1}
@@ -265,7 +264,7 @@ meter{width:100%;height:18px;accent-color:#136c61}
  .arrival h2{font-size:18px}
  .tripbar{padding:12px;gap:8px}
  .tripbar .sprite{width:37px}
- .tripbar .gold{padding:8px 10px}
+ .tripbar button{padding:8px 10px}
  .tripbar b{font-size:14px}
  .tripbar small{font-size:12px}
  .conversation{display:grid;grid-template-columns:56px 1fr;padding:15px 17px;gap:10px 14px}
@@ -468,7 +467,7 @@ main [hidden]{display:none!important}
 .heartBar{color:#ac6d6e;letter-spacing:1px;white-space:nowrap;display:inline-flex}
 .heartBar b{color:#c14e5d}
 .conversation .heartBar,.conversation .heartBar b{color:#ffb1b2}
-.answers .give{color:#b8f3da;border-color:#7fbab0}
+
 .dayEnd{justify-content:center;backdrop-filter:blur(3px);background:#0e122578}
 .tally{width:min(94%,408px);padding:24px 22px;max-height:94%;overflow:auto;display:grid;justify-items:center;gap:7px;letter-spacing:.025em;font-weight:400;font-size:15px;line-height:1.55}
 .tally .dailyNet{font-size:24px;font-weight:bold;color:#ffde98}
@@ -533,7 +532,7 @@ main [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.sprinkle i{animation-play-state:paused}}
 
 /* Illustrated recipe journal */
-.panel .albumLink,.final .albumLink{background:#284d50;color:#fff4d2;border:1px solid #be934a;box-shadow:inset 0 0 0 3px #284d50,inset 0 0 0 4px #ddc58388;margin:4px 0 12px;padding:11px;font-size:16px}
+.panel .albumLink,.final .albumLink{margin:4px 0 12px;padding:11px;font-size:16px}
 .albumInfo{text-align:center;color:#245e59;margin-bottom:13px}
 .albumInfo small,.details small,.leaf small{display:block;color:#765540}
 .albumGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -583,9 +582,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 .moonRest{font-size:29px;line-height:1.1;color:#ffe29e}
 .hoursGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px auto}
 .panel .hoursGrid button{padding:9px 3px;letter-spacing:0}
-.panel .hoursGrid small{color:#fff3cb;font-weight:400}
 .tripbar button{white-space:nowrap;padding:8px 12px;line-height:1.35}
-.tripbar button[data-cmd=gather]{color:#f0fbe3;background:#226160;border:1px solid #a1ce9e}
 .tripbar{width:min(95%,740px)}
 .destination small{display:block;line-height:1.35}
 .townHead span,.date{font-variant-numeric:tabular-nums}
@@ -597,7 +594,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
  footer button small{font-size:10px}
  .pixel .toast,.toast{bottom:calc(2vh + 100px)}
  .moonRest{font-size:27px;line-height:34px}
- .tripbar button,.tripbar .gold{font-size:13px;padding:8px 9px}
+ .tripbar button{font-size:13px;padding:8px 9px}
  .hoursGrid{grid-template-columns:repeat(2,1fr)}
  header .date{font-size:16px}
  .townHead{gap:6px}
@@ -605,7 +602,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 @media(max-width:400px){
  .tripbar{gap:6px;padding:10px}
  .tripbar b,.tripbar small{font-size:12px;line-height:1.35}
- .tripbar button,.tripbar .gold{padding:8px 6px;font-size:12px}
+ .tripbar button{padding:8px 6px;font-size:12px}
  .tripbar .sprite{display:none}
  .townHead h2{font-size:17px}
  .townHead span,.mapHome{font-size:12px}
@@ -625,7 +622,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
  .pixel .toast,.toast{bottom:64px}
  footer button,.pixel footer button{padding:2px 0;gap:4px}
  .tripbar{max-width:580px;padding:7px 12px}
- .tripbar button,.tripbar .gold{padding:6px 10px;font-size:12px}
+ .tripbar button{padding:6px 10px;font-size:12px}
  .destination{padding:4px 6px;margin-top:5px}
  .destination small,.destination .grow>span{font-size:11px;line-height:1.18}
  .destination strong{font-size:14px}
@@ -668,7 +665,6 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 }
 @media(max-height:490px){.conversation:has(.choiceBtn){max-height:94%}.conversation .choiceBtn{flex-basis:170px}}
 .answers .turnPage{margin-left:auto;border-radius:50%;width:44px;height:44px;min-height:44px;padding:0 0 1px 3px;font:24px/1 Georgia,serif}
-.panel .findMats,.arrival .stallBtn{background:#28625a;color:#fff7d8;border:1px solid #dcb568}
 .arrival .stallBtn{margin-left:auto;margin-right:9px;min-height:42px;padding:7px 14px}
 .arrival .stallBtn:disabled{opacity:1;color:#e3d8be;background:#36344c}
 .panel .needItem{font-style:normal;font-weight:bold;color:#a13926}
@@ -694,7 +690,6 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 .wildIcon{width:32px;text-align:center;font-size:23px;color:#8d7252}
 .town .pin:before{inset:-4px}
 .town .pin{font-size:clamp(11px,3.55cqw,15px);padding:4px 7px}
-.town .pin.homePin{background:#265c55;color:#fff6d6}
 .town .skyTab button{margin:10px 0 0;padding:8px 4px;font-size:14px}
 .town .ways{overflow:auto;max-height:65dvh;padding:0 5px 6px 1px;scrollbar-color:#9c7658 transparent;scrollbar-width:thin}
 .town .destination{margin-top:7px;line-height:1.45;padding:6px 9px;font-size:13px;gap:10px}
@@ -715,7 +710,7 @@ footer button small{font-size:11px;letter-spacing:0;font-weight:400}
 .weather{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
 .weather i{position:absolute;top:-10%;font-style:normal;color:#fff9ce;animation:driftLeaf 6s linear infinite;opacity:.84;text-shadow:0 0 3px #fff6}
 .w雪{background:#c6daff28}
-.w雪 i{color:white}
+.w雪 i,.w晴 i{width:5px;height:5px;border-radius:50%;background:#fff9ce;box-shadow:0 0 4px #fff6}.w雪 i{background:white}
 .w雨{background:#3b448349}
 .w雨 i{background:#c4e9fdaf;width:1.4px;height:3.3dvh;animation:rainLine .8s linear infinite}
 .w霧{background:linear-gradient(transparent,#daecf777 44%,#c5d9f381 60%,transparent)}
@@ -971,15 +966,13 @@ button.tale:is(:hover,:active):enabled{transform:none;filter:none}
 }
 
 
-.journalTabs,.journalToday{display:flex;align-items:center;gap:8px}
-.journalTabs{margin:12px 0;flex-wrap:wrap}
-.journalTabs button{flex:1;white-space:nowrap}
-.journalTabs [aria-pressed="true"]{border-color:#ffe3a1;background:#644772;color:#fff3d9}
-.journalToday{flex-wrap:wrap}
-.journalToday small{flex:1}
-.panel .close{width:auto;min-width:44px;font-size:16px;padding:0 8px}
-.journalToday{display:grid;text-align:left;justify-items:start}
-.journalToday .journalTitle{font-size:1.12rem}
 .guideMap{pointer-events:none;z-index:12;bottom:6.5rem}
-.adviceHome{position:absolute;bottom:8rem;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;padding:.65rem 1rem;background:#221b33;color:#fff0c9;border:1px solid #bfa472;border-radius:12px;z-index:4}
-.toast+.adviceHome,.adviceHome:has(+.toast){bottom:11rem}
+
+.earlyDesk{position:relative;flex:1;min-width:0;text-align:center}
+.earlyDesk summary{list-style:none;font-weight:bold;cursor:pointer}
+.earlyDesk summary::-webkit-details-marker{display:none}
+.earlyDesk>div{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:126px;padding:6px;border-radius:14px;background:#242039;border:1px solid var(--gold);z-index:4}
+.earlyDesk[open]>div{display:grid;gap:6px}
+footer .earlyDesk button{min-height:44px;width:100%}
+.otherBrews .routineLink{width:100%;margin:6px 0}
+.walkLand .townSign.suggestedStop,.town .destination.suggestedStop{outline:3px solid #f5b952;outline-offset:2px}

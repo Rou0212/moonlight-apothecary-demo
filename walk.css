@@ -14,14 +14,12 @@
 .compassRose{display:grid;place-items:center;color:#ffe18a;font-size:26px;border-radius:100%;width:36px;height:36px;border:1px solid #dfac68;background:#255055}
 .walkTools{display:flex;align-items:center;padding:5px;pointer-events:auto;gap:2px}
 .walkTools button,.walkHint button{padding:7px 13px;border-radius:11px;letter-spacing:0;white-space:nowrap;font-size:15px}
-.walkTools button:not(.gold){background:transparent;box-shadow:none;border-color:transparent}
-.walkTools button:not(.gold):hover{background:#ffffff20}
 .roam button.walkPin{pointer-events:auto;position:absolute;translate:-50% -50%;white-space:nowrap;font-size:14px;letter-spacing:.05em;border-radius:8px;line-height:1.55;padding:3px 9px;color:#fff5d3;box-shadow:0 2px 0 #46354188,0 4px 10px #0002}
-.roam .townSign{background:#302e2cf2;border:1px solid #e6cca4}
+.roam button.townSign{background:var(--cream);border:1px solid var(--edge);color:var(--onCream)}
 .roam .townSign:after{position:absolute;top:100%;left:calc(50% - 5px);content:"";border:5px solid transparent;border-top:6px solid #ffd99c}
-.roam .townSign.myHouse{background:#186052}
-.roam .townSign.storyHere{color:#ffe88b}
-.roam .townSign.near{background:#fff0bc;color:#392d3a;box-shadow:0 0 0 3px #a3643e,0 0 15px 5px #fff7b9}
+.roam button.townSign.myHouse{font-weight:bold;border-color:#9d6733}
+.roam button.townSign.storyHere{font-weight:bold;color:#87371d}
+.roam button.townSign.near{background:#fff0bc;color:#392d3a;box-shadow:0 0 0 3px #a3643e,0 0 15px 5px #fff7b9}
 .roam button.passer{background:none;border:none;box-shadow:none;padding:0;translate:-50% -90%;z-index:1}
 .passer .sprite{width:calc(.86 * var(--person));height:calc(.86 * var(--person));filter:drop-shadow(0 2px 1px #00102980);animation:streetIdle 2.8s ease-in-out infinite}
 .passer .fisherSprite{background-image:url(assets/zhan-pixel.webp);background-size:contain}
@@ -52,7 +50,7 @@
 .origins .passer,.origins .myHouse,.origins .townSign span:first-child{display:none}
 .far .atlasSwitch{display:block;position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;padding:8px 18px;border-radius:20px;font-size:14px;color:#f8e7c5;background:var(--midnight);border:1px solid var(--trim)}
 .origins .realPlace{display:inline}
-.origins .walkPin.townSign{color:#fff4db;background:#334c49;border-color:#f6dca5;box-shadow:0 2px 6px #1f241d60}
+.origins .walkPin.townSign{box-shadow:0 2px 6px #1f241d60}
 @media(max-width:700px),(max-height:530px){
  .walkBar{left:7px;right:7px;top:max(8px,env(safe-area-inset-top))}
  .walkTitle{gap:4px;padding:7px 10px}.walkTitle b{font-size:18px}.walkTitle small{font-size:11px;margin-top:2px}.compassRose{display:none}

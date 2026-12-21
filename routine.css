@@ -2,7 +2,7 @@
  width:calc(50% - 4px);padding:10px 2px;margin:4px 0 10px;vertical-align:middle;
  font-size:clamp(13px,3.8vw,16px);min-height:44px;letter-spacing:.02em
 }
-.panel .routineLink{margin-right:8px;color:#623e2a;background:linear-gradient(#ffe1a6,#e7b872);border:1px solid #b47d43}
+.panel .routineLink{margin-right:8px}
 .routineBoard,.routineDone{--fern:#275f55;--paperEdge:#dfc59c;font-size:16px}
 .routineBoard{display:grid;gap:11px;line-height:1.5}
 .routineBoard button{min-height:42px;letter-spacing:.02em}
@@ -10,8 +10,6 @@
 .panel .routineShelf button{padding:7px 2px 4px;text-align:center}
 .routineBoard small{display:block;font-size:13px;font-weight:400}
 .routineBoard .routineShelf small{font-weight:bold;margin-top:2px}
-.routineBoard .routineShelf [aria-pressed=true] small{color:#fff7e1}
-.routineBoard button[aria-pressed=true]{background:var(--fern);color:#fff7e1;border-color:#b59258;box-shadow:inset 0 0 0 2px var(--fern),inset 0 0 0 3px #f1d59994}
 .routineSummary,.routineCount,.routineNeeds,.routineFoot,.routineBill>div{display:flex;align-items:center;gap:8px}
 .routineSummary>b,.routineSummary b{color:var(--fern);font-size:20px}
 .routineSummary>.tile{margin-right:3px}

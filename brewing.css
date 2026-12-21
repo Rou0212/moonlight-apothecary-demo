@@ -60,7 +60,6 @@
 .brewKnobs>b{flex:0 0 57px;color:#715140;text-align:center;font-size:15px}
 .brewKnobs.nextDial>b{color:#27635e;border-bottom:2px solid #5ba697}
 .brewKnobs .craftDial{min-width:0;flex:1 1 0;padding:5px 2px;border-radius:12px;box-shadow:0 2px 0 #9b724327}
-.brewKnobs .craftDial[aria-pressed="true"]{color:#fffbde;border-color:#246054;background:#28645d;box-shadow:inset 0 0 0 2px #28645d,inset 0 0 0 3px #ffdfa063}
 .brewFinish{display:flex;align-items:center;justify-content:space-between;margin-top:15px;border-top:1px dashed #c3a87e;padding-top:13px;gap:10px}
 .brewOdds{color:#784b28;font-size:13px}
 .brewOdds b{font-size:15px;color:#215750}

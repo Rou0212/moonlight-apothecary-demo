@@ -1,0 +1,218 @@
+.bookTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 16px}
+.panel .bookTabs button{min-height:44px;padding:7px 2px;letter-spacing:.07em;border-radius:10px}
+.panel .bookTabs [aria-pressed=true]{background:#ffefc7;box-shadow:inset 0 -4px #a96139;border-color:#b97f49;color:#63352b}
+.panel .agendaCard{padding:17px 19px 12px;width:100%;text-align:left;display:flex;flex-direction:column;gap:0;
+ background:linear-gradient(143deg,#fffdf5,#fff3d7);border:1px solid #d4aa6b;border-radius:18px;
+ box-shadow:inset 0 0 0 4px #fff9ea,inset 0 0 0 5px #e8cc98,0 4px 8px #825c2911}
+.agendaDate,.agendaLine,.agendaFoot{width:100%;display:flex;align-items:center;gap:12px}
+.agendaDate,.agendaFoot{font-weight:600;font-size:14px;justify-content:space-between;color:#815436}
+.agendaTitle{font:700 24px/1.55 "Noto Serif TC",serif;letter-spacing:.1em;margin:4px 0 8px;color:#553236}
+.agendaLine{border-top:1px dashed #d5bb94;padding:10px 0;font-size:17px}
+.agendaLine small{display:block;font-weight:500;color:#22605e;line-height:1.5}
+.agendaLine time{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.agendaFoot{border-top:1px dashed #d5bb94;justify-content:center;padding:11px 0 3px}
+@media(max-width:380px){.panel .agendaCard{padding:14px}.agendaLine{gap:6px}.agendaDate{font-size:13px}}
+
+footer button[data-cmd="book"]{position:relative}
+footer button .journalCount{position:absolute;right:6%;top:0;display:grid;place-items:center;padding:0 5px;
+ min-width:21px;height:21px;border-radius:12px;background:var(--gold);border:1px solid #63412e;color:#432933;
+ box-shadow:0 1px 4px #24193244;font:700 14px/1 sans-serif;letter-spacing:0}
+@media(max-width:560px){footer button .journalCount{right:0;top:-3px}}
+
+.guideText{display:flex;align-items:center;gap:10px;line-height:1.6;letter-spacing:.02em;text-align:left;font-size:14px}
+.guideText b{flex:none;color:var(--gold)}
+.panel .guideText{color:#553236;background:#ffedc9;border-left:3px solid #be7a45;border-radius:5px 12px 12px 5px;margin:8px 0 12px;padding:10px 12px}
+.panel .guideText b{color:#874425}
+/* Layout classes control spacing and positioning. Only these three roles
+   paint buttons. The art, sprites and dialogue canvas have no button skin. */
+:root{--cream:#fffcf0;--edge:#d4b98e;--onCream:#613a29;--focusInk:#944f2e}
+#app button.uiButton,
+#app button.atDoor,
+#app button.routineOption,
+#app .furnishRail button{
+ color:var(--onCream);border:1px solid var(--edge);background:var(--cream);
+ box-shadow:0 2px 3px #48230813,inset 0 1px #fff9ea;
+ text-shadow:none;line-height:1.45;touch-action:manipulation
+}
+#app button.uiButton small,
+#app button.atDoor small,
+#app button.routineOption small,
+#app .furnishRail button small{color:inherit}
+#app button.uiButton.primary{
+ background:linear-gradient(#ffe9aa,#edb964);color:#412833;border-color:#c18541;
+ box-shadow:inset 0 0 0 2px #fff2cb80,0 2px 0 #996431,0 3px 7px #45300b20
+}
+#app button.uiButton.textBack{background:none;color:#ffecbb;border-color:transparent;box-shadow:none;text-shadow:0 1px 3px #1f192d}
+#app .panel button.uiButton.textBack,#app .townHead button.uiButton.textBack{color:#70422d;text-shadow:none}
+#app .uiButton.textBack:enabled:hover{text-decoration:underline;text-underline-offset:3px}
+#app button.uiButton:enabled:hover,
+#app button.atDoor:enabled:hover,
+#app button.routineOption:enabled:hover,
+#app .furnishRail button:enabled:hover{filter:brightness(1.03)}
+#app button.uiButton:disabled{opacity:.62;box-shadow:none;cursor:default}
+#app button.uiButton:focus-visible,
+#app button.atDoor:focus-visible,
+#app button.routineOption:focus-visible,
+#app .furnishRail button:focus-visible,summary:focus-visible{outline:3px solid #ce7537;outline-offset:3px}
+#app button.uiButton[aria-pressed=true],
+#app button.atDoor[aria-pressed=true],
+#app button.routineOption[aria-pressed=true],
+#app .furnishRail button[aria-pressed=true],#app button.uiButton.active,#app button.uiButton.planSelected{
+ border-color:#a86734;box-shadow:inset 0 0 0 1px #a86734,inset 0 -4px #a86734;
+ color:#633323;font-weight:700
+}
+#app button.uiButton.planWarning small,#app button.uiButton.caution{color:#842510}
+#app button.uiButton.note small,#app button.uiButton.badge small{color:#764b31}
+#app button.uiButton.note.urgent{border-color:#aa4929;box-shadow:inset 3px 0 #aa4929}
+#app header>.badge{background:var(--cream);border-color:var(--edge);box-shadow:inset 0 0 0 3px #fff3d4,0 4px 14px #14132e40}
+#app header>.badge button.uiButton{border:0;background:none;box-shadow:none;line-height:1.48}
+#app header>.badge button.uiButton small{color:#795232}
+#app .panel .close{min-height:44px}
+#app .panel .line:first-child{z-index:3}
+#app .panel .uiButton.full,#app .priceChoices button{min-height:42px}
+#app .uiButton.badge,#app .uiButton.note{box-shadow:inset 0 0 0 3px #fff3d4,0 4px 14px #14132e40}
+#app .uiButton.aimLink small,#app .uiButton.duoChoice small{font-weight:400}
+#app footer{gap:5px;padding:7px}
+#app footer>.uiButton,#app footer>.earlyDesk{
+ min-width:0;align-self:stretch;border-radius:15px;color:var(--onCream);background:var(--paper);
+ flex:1 1 0;line-height:1.32
+}
+#app footer>.earlyDesk{display:flex;align-items:center;justify-content:center}
+#app footer>.earlyDesk:not([open])>div{display:none}
+#app footer>.earlyDesk summary{color:var(--onCream);width:100%;margin:auto}
+#app footer>.uiButton small{color:#74472e}
+#app footer>.uiButton .journalCount{background:#7a3925;color:#fff5d8;border:1px solid #fff2c7}
+#app footer .moonRest{color:#71442c}
+#app footer button:enabled:hover{transform:none}
+#app .panel .agendaCard{box-shadow:inset 0 0 0 4px #fff9ea,inset 0 0 0 5px #e8cc98,0 4px 8px #825c2911}
+#app .agendaLine small{color:#22605e}
+#app .agendaLine .headshot{width:44px;height:44px}
+#app button.uiButton .tile,#app button.uiButton .headshot{flex:none}
+#app .routineShelf .uiButton small,#app .uiButton .grow,#app .uiButton.destination strong,#app .uiButton.destination em{color:var(--onCream)}
+#app .routineShelf .uiButton small{letter-spacing:0}
+#app .furnishRail button small{color:var(--onCream)}
+#app .panel .infoCard,#app .panel .thread,#app .panel .sampleCard,#app .panel .pairCard,#app .panel .routineSummary{
+ border-radius:14px;border:1px solid #dfc79f;background:var(--cream);margin:9px 0;padding:12px;
+ text-align:left;box-shadow:0 2px 3px #48230809;align-items:center
+}
+#app .panel .infoCard{gap:10px;min-height:72px;letter-spacing:0}
+#app .panel .infoCard b{color:#513131}
+#app .panel .infoCard small{color:#674732;line-height:1.55}
+#app .panel .infoCard>.tile{width:46px;margin:0}
+#app .panel .infoCard>.grow{min-width:0;overflow-wrap:anywhere}
+#app .panel .infoCard>.uiButton{flex:none;max-width:40%;min-height:41px}
+#app .panel .materialCard{background:#fffbec}
+#app .panel .materialCard>.supplyIcon,#app .panel .materialCard>.wildIcon{width:36px;flex:none;text-align:center}
+#app .panel .thread .characterCard{margin:0;padding:0 0 8px;border:0;border-bottom:1px dashed #d7b581;border-radius:0;box-shadow:none}
+#app .panel .threadTools{flex-wrap:wrap}
+#app .panel .thread,#app .panel .pairCard,#app .panel .sampleCard{border-left:3px solid #bc9053}
+#app .panel .leaf{border-radius:14px}
+#app .panel .leaf:disabled{border-style:dashed}
+#app .panel .brewPrice{font-size:13px;white-space:nowrap}
+#app .panel .potionCard .formula{display:flex;gap:4px;flex-wrap:wrap}
+#app .panel .brewPair{gap:5px}
+#app .panel .brewPair button{white-space:nowrap}
+#app .panel .potionCard .brewPair button,#app .panel .potionCard>button{padding:7px 10px;letter-spacing:0}
+@media(max-width:790px){
+ #app footer{gap:3px;padding:5px;border-radius:18px}
+ #app footer>.uiButton,#app footer>.earlyDesk{border-radius:12px;padding:6px 0}
+ #app footer>.uiButton{font-size:15px;letter-spacing:.01em}
+ #app footer>.uiButton small{font-size:10px}
+ #app footer .tile{width:32px}
+ #app footer .uiButton .journalCount{font-size:13px;line-height:1.2;right:-3px;top:-4px}
+}
+@media(max-width:480px){
+ #app .panel .infoCard{padding:10px;gap:8px}
+ #app .panel .infoCard>.tile{width:39px}
+ #app .panel .potionCard b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px}
+ #app .panel .potionCard .brewPair button,#app .panel .potionCard>button{font-size:14px;padding:7px}
+ #app .panel .guideText{font-size:14px}
+ #app .panel .bookTabs button{font-size:15px}
+}
+@media(max-width:359px){
+ #app .panel .infoCard{gap:6px;padding:9px 7px}
+ #app .panel .infoCard>.tile{width:32px}
+ #app .panel .potionCard .brewPair button,#app .panel .potionCard>button{font-size:13px;padding:7px 4px}
+ #app footer>.uiButton small{font-size:9px}
+}
+@media(max-height:475px) and (orientation:landscape){
+ #app footer{bottom:3px;padding:3px}
+ #app footer>.uiButton,#app footer>.earlyDesk{padding:2px 0}
+}
+
+#app .panel{outline:none;box-shadow:0 0 0 2px #f8d498,0 12px 55px #0a081878}
+#app .panel .uiButton.primary:disabled{background:#f7edd9;color:#886b50;border:1px dashed #c8ae89;opacity:1}
+#app .uiButton.badge,#app .uiButton.note,#app header>.badge{
+ box-shadow:inset 0 0 0 3px #fff3d4,inset 0 0 0 4px #dfbd8199,0 4px 14px #14132e40
+}
+#app .toast{bottom:calc(3vh + 104px);border:1px solid #f6d49a70}
+#app .agendaLine .headshot{margin:1px 4px 1px 2px}
+#app .panel .infoCard b{line-height:1.5}
+#app .panel .infoCard small{margin-top:2px}
+#app .panel .infoCard .uiButton small{color:inherit}
+#app .uiButton.destination .grow>span{color:#684630}
+#app .tripbar .uiButton.textBack,#app .answers .uiButton.textBack{color:#ffe5bc}
+@media(max-width:790px){#app .toast{bottom:calc(3vh + 111px)}}
+@media(max-height:475px) and (orientation:landscape){#app .toast{bottom:68px}}
+@media(max-width:400px){#app .guideText{font-size:13px;gap:5px}}
+
+#app .panel .close{width:auto;height:auto;padding:6px;font-size:15px;white-space:nowrap;min-width:46px}
+#app .panel .line h2{font-size:clamp(19px,5.8vw,24px);line-height:1.45}
+#app button.uiButton.sound{font-size:12px;white-space:nowrap;letter-spacing:0}
+#app button.muted:after{display:none}
+#app .answers .turnPage,#app .taleMark{font-size:14px;padding:0}
+#app .tale .caption>i,.dialog>span:last-child{font-size:13px;white-space:nowrap}
+#app .panel .mystery{font-size:14px;font-style:normal}
+#app .panel .brewHint{white-space:pre-line}
+#app .addToPot{font-size:15px;white-space:nowrap}
+#app .furnishReady{font-size:12px;white-space:nowrap;border-radius:8px}
+#app .infoCard .formula{color:#765338;font-size:13px;font-weight:500;line-height:1.4;gap:0 8px}
+#app .infoCard .formula .needItem{color:#923a2a}
+#app .panel .materialCard>.grow{padding-left:4px}
+#app .panel .helpNotes p{margin:6px 0}
+#app .panel .planReceipt .chip{color:#523231}
+#app .panel .agendaCard{padding-inline:18px;display:flex;flex-direction:column;text-align:left}
+#app .panel .agendaLine{gap:10px}
+#app .panel{scrollbar-width:thin;scrollbar-color:#cca779 transparent}
+#app .panel::-webkit-scrollbar{width:5px}
+#app .panel::-webkit-scrollbar-thumb{background:#cca779;border-radius:8px}
+#app header .uiButton.sound{width:40px;height:40px}
+#app .notices .note{line-height:1.5}
+#app footer{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#app footer>button.uiButton{display:flex;justify-content:center}
+#app footer>.earlyDesk summary{display:grid;place-items:center;min-height:42px;align-content:center}
+#app .panel .priceChoices{display:grid;grid-template-columns:1fr 1fr}
+#app .panel .priceChoices .priceTip{grid-column:1/3}
+@media(max-width:380px){#app .panel .agendaCard{padding-inline:14px}#app header .uiButton.sound{width:34px;height:34px}}
+@media(max-width:350px){#app header .nav{gap:3px}#app header .date{font-size:12px}#app header>.badge,#app header .uiButton.badge{padding:7px}}
+
+#app .earlyDesk summary{height:100%;display:flex;align-items:center;justify-content:center;padding:0;letter-spacing:0;font-size:14px}
+#app footer .earlyDesk button{display:block;padding:8px 5px;letter-spacing:0;font-size:15px}
+#app .otherBrews .routineLink{display:block;width:100%}
+#app .panel .guideText+.guideText{margin-top:-5px}
+#app .guideMap .guideText{color:var(--paper)}
+#app button.uiButton.textBack{min-height:44px}
+#app .atlasPage button.uiButton.textBack{color:var(--onCream);text-shadow:none}
+@supports not (translate:-50% -50%){
+ .doorPaws{margin-left:-52px;margin-top:-38px}
+ .town .pin{transform:translate(-50%,-50%)}
+}
+@media(max-width:360px){#app .town button.pin{letter-spacing:0;font-size:11px;padding:3px 4px}}
+
+#app .tale:not(.withReplies) .caption{padding-right:52px}
+#app .tale .caption i{right:12px;font-size:13px;letter-spacing:0}
+#app .answers .turnPage{width:auto;height:auto;padding:6px 12px;border-radius:11px}
+#app .dialog>span:last-child{min-width:30px}
+#app .brewPrice{margin-left:3px}
+#app .panel .heartBar b,#app .panel .heartBar{color:#8f3543}
+#app .panel .heartBar{letter-spacing:0}
+#app .panel .formula{row-gap:0}
+
+/* Keep disclosure controls readable on WebKit as well as desktop. */
+#app details>summary{list-style:none;cursor:pointer;overflow-wrap:anywhere}
+#app details>summary::-webkit-details-marker{display:none}
+#app details:not(.earlyDesk)>summary::after{
+ content:"展開";display:inline-block;margin-inline-start:.8em;
+ font-size:.85em;font-weight:500;text-decoration:underline;text-underline-offset:3px
+}
+#app details[open]:not(.earlyDesk)>summary::after{content:"收合"}

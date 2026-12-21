@@ -1,4 +1,4 @@
-.panel .growthLink{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:10px 12px;background:#423656;color:#fff3cc;border-color:#b7915c;margin:0 0 10px;letter-spacing:.01em}
+.panel .growthLink{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:10px 12px;margin:0 0 10px;letter-spacing:.01em}
 .growthLink span:last-child{font-size:13px;color:#ffe19c}
 .growthBook{display:grid;gap:10px}
 .growthHead,.growthClue{background:#f1e7d8;color:#493750;border-radius:12px;padding:10px 12px;font-size:14px}
