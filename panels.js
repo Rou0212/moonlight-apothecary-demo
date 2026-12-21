@@ -200,7 +200,7 @@ function conversationActions(s,k,topic){
    const tags=[same?'':'<span class="heart">♥</span> +'+gain,bill?'🪙 −'+bill:'',extra?'🕐 +'+extra+'h':''].filter(Boolean).join('　');
    return btn(label+'<small>'+tags+(late?'・時間不足':'')+'</small>','reply '+j,'choiceBtn',s.cash<bill||late);
   }).join('');
- if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage uiButton standard" aria-label="繼續對話">繼續</button>';
+ if(s.queue.length>1)return '<button type="button" data-cmd="next" class="turnPage uiButton standard" aria-label="繼續對話">▸</button>';
  if(s.trip.invite)return btn('回藥房　'+clock(s.hour+travel[s.trip.place]),'next','primary');
  if(s.queue.length&&!shifts[phase(s.hour)][s.trip.place].includes(k))return btn('道別','next','primary');
  if(s.queue.length)return btn('繼續聊','follow','primary')+btn('結束對話','next');

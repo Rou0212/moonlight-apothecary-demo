@@ -137,7 +137,9 @@ const travel=[.5,1,1,0,.5,1,.5,1,1.5];
 const freeHours=s=>21-s.hour-(s.trip?travel[s.trip.place]:0);
 const fits=(s,h)=>s.turn<yearDays&&h>0&&freeHours(s)>=h;
 const loan=s=>debt-(s.credit||0);
-const level=s=>Math.min(8,1+Math.floor(s.xp/200));
+const firstLevelXP=100,levelStep=200;
+const level=s=>s.xp<firstLevelXP?1:Math.min(8,2+Math.floor((s.xp-firstLevelXP)/levelStep));
+const xpToNext=s=>level(s)===8?0:firstLevelXP+(level(s)-1)*levelStep-s.xp;
 function migrateClock(s){
  const t=s.turn,oldDay=Math.floor(t/3),mapped=d=>7*Math.floor(d/3)+d%3;
  s.turn=mapped(oldDay);s.hour=t>=108?21:9+t%3*4;
@@ -154,18 +156,29 @@ function migrateClock(s){
    if(row[1]==='霧汐鎮的早晨'&&row[0]===3)row[2]=intro[1][1];
  }
 }
+// A completed outing belongs to this day's report only. Never add a flag to the save.
+const metToday=new WeakSet();
 function advance(s,h,random=Math.random){
  s.hour+=h;
  if(s.rush&&stamp(s)>=s.rush.due)resolveRush(s,false,true);
  // Interrupt neither a conversation nor the walk home.
- if(s.trip)return;
+ if(s.trip){
+  if(s.trip.met&&s.trip.decision==null)metToday.add(s.today);
+  return;
+ }
  const fair=festival(s);
  if(fair?.night&&s.hour>=19)openFair(s);
  if(s.hour>=17&&s.hour<21&&s.offerDay!==s.turn){
   s.offerDay=s.turn;offerRush(s,random);
  }
  if(s.hour<21)return;
- s.lastDay={...s.today,friendship:friendshipNote(s),month:month(s),day:day(s),to:s.reputation,filled:s.filled};
+ const d={...s.today,friendship:friendshipNote(s),month:month(s),day:day(s),to:s.reputation,filled:s.filled};
+ // Keep the existing friendship line in the daily summary, including for ledger replays.
+ const pin=s.plan;
+ const met=metToday.has(s.today)||(pin?.day===s.turn&&s.bonds[pin.route]>pin.chapter)||
+  Object.values(s.letterDay||{}).includes(s.turn)||Object.values(s.pairs||{}).some(pair=>pair.turn===s.turn);
+ if(!d.friendship&&(met||s.chatDays?.includes(s.turn)))d.friendship=catLine(d,met?'meeting':'chat');
+ s.lastDay=d;
  s.glut=s.glut.map(n=>n*.7);
  s.today=daily(s.reputation);
  s.closing=true;s.turn++;
@@ -409,13 +422,40 @@ const replies=[
   [['把標籤收進藥房的抽屜','好。等那孩子來，記得泡一杯涼風飲給他。'],['婆婆，我們一起等吧。','傻孩子，我當然會等。我最會等了。']]
  ]
 ];
+// Use the completed day's date, never tomorrow's weather or a random draw.
+const catLines={
+ big:['今天賺得多。妳的晚飯也加菜。','錢袋太沉了。分一半我幫妳顧。','魚乾明天買。妳先睡。','數夠了吧？剩下的我來。'],
+ ordinary:['還行。今天的魚乾不用扣了。','店長准妳偷懶了。快去睡。','枕頭暖好了。只是剛好坐過。','帳明天再算。妳都打三個呵欠了。','妳先吃。我又沒說要搶。'],
+ bottle:['新藥挺香。瓶子貼歪了，我來。','圖鑑又多一頁。這頁我壓著。','新配方記好了？那就別熬夜。','新藥那欄，記得寫上助手小壯。','新藥聞過了。嗯，尾巴沒炸。'],
+ meeting:['赴約回來啦？飯還熱著。','見面挺開心嘛。尾巴借妳靠。','才沒等妳。門口剛好好睡。','見到想見的人了？那就好。'],
+ chat:['今天聊得真久。水在桌上。','嗓子啞了吧。茶，趁熱喝。','想說就說。我耳朵又沒睡。','妳聊得那麼開心，我就沒插嘴。'],
+ rain:['雨傘又忘了？毛巾在椅背上。','外頭還在下。今晚我守門。','鞋子濕了。去換，我顧著火。','別淋雨了。傘下還擠得下我。'],
+ snow:['外頭下雪。手伸來，借妳暖。','雪都沾到帽子了。低頭，我拍。','那條圍巾借妳。別弄丟喔。','下雪了。被窩給妳留了一半。'],
+ failed:['鍋焦了。手沒燙到吧？','鍋底我看過了。明天再刷。','一鍋而已。妳先去吃飯。'],
+ quiet:['今天沒開店。我睡得很好。','今天店裡好靜。陪我坐一下。','店休也好。妳該歇歇了。']
+};
+const reportTurn=d=>7*((d.month||1)-1)+(d.day||1)-1;
+function catLine(d,kind){
+ const lines=catLines[kind],turn=reportTurn(d);
+ // Count occurrences on the fixed calendar, so even sparse snow days
+ // use all the lines without keeping a counter in the save.
+ if(kind==='rain'||kind==='snow'){
+  const sky=kind==='rain'?'雨':'雪';
+  let count=0;
+  for(let t=0;t<turn;t++)if(weather({turn:t})===sky)count++;
+  return lines[count%lines.length];
+ }
+ return lines[turn%lines.length];
+}
 function catReport(d){
- if(d.friendship)return d.friendship;
- if(d.failed)return '鍋底又焦了。味道倒是很熟悉。';
  if(d.day===7&&!d.filled)return '這個月的訂單沒交。下次把便條貼在魚乾罐上。';
- if(!d.opened)return '今天沒開店。我睡得很好。';
- if(d.earned>d.spent)return '還行。今天的魚乾不用扣了。';
- return '明天換我站櫃檯。先說好，我只上下午班。';
+ if(d.friendship)return d.friendship;
+ if(d.discoveries?.some(i=>i!==8))return catLine(d,'bottle');
+ const sky=weather({turn:reportTurn(d)});
+ if(sky==='雨'||sky==='雪')return catLine(d,sky==='雨'?'rain':'snow');
+ if(d.failed)return catLine(d,'failed');
+ if(d.earned-d.spent>=Math.ceil(debt/yearDays))return catLine(d,'big');
+ return catLine(d,d.opened?'ordinary':'quiet');
 }
 // First catch is a gift. The result is saved for the whole day, including empty nets.
 function checkNet(s,random=Math.random){

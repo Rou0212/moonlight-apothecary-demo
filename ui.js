@@ -65,7 +65,7 @@ function btn(label,cmd,cls='',off=false){
  if(!styles.includes('dialog')&&!styles.includes('viewFisher'))tokens.push('uiButton',action);
  return '<button class="'+tokens.join(' ')+'" data-cmd="'+cmd+'" '+(off?'disabled':'')+'>'+label+'</button>';
 }
-const sound=()=>`<button class="uiButton standard sound ${music?'':'muted'}" aria-label="${music?'關閉':'開啟'}音樂與音效" title="音樂與音效" data-cmd="sound">${music?'有聲':'靜音'}</button>`;
+const sound=()=>`<button class="uiButton standard sound ${music?'':'muted'}" aria-label="${music?'關閉':'開啟'}音樂與音效" title="音樂與音效" data-cmd="sound">♫</button>`;
 const styleButton=()=>btn(pixel?'切換手繪店景':'切換像素店景','style','styleChoice');
 
 function expressiveFace(face,mood,size=96){
@@ -97,7 +97,7 @@ function taleCard(s,text,pic,actions=''){
  const open=actions?'<section role="dialog" aria-label="'+title+'" class="'+style+' withReplies">':
   '<button class="'+style+'" data-cmd="next">';
  const end=actions?'</span><div class="answers">'+actions+'</div></section>':
-  '<i aria-hidden="true">繼續</i></span></button>';
+  '<i aria-hidden="true">▸</i></span></button>';
  const dateTag=title===anlinTales[0][0]?'<span class="anlinDate">2 月 12 日</span>':'';
  return '<div class="storyShade">'+open+'<span class="scenePrint">' +media+dateTag+'</span>'+
   '<span class="caption'+(portrait?' catVoice':'')+'">'+portrait+(speaker===narrator?'':'<b>'+names[speaker]+'</b>')+
@@ -158,7 +158,7 @@ function priceChoices(s){
 }
 function playNotes(){
  const topics=[
-  ["第一天，先煮晴橙露", "每日 09:00–21:00", "每月 7 天", "先煉晴橙露，交 1 瓶給小壯", "下午開店，賣剩下的藥水", "新藥自動上架，點「已上架」可撤下", "讀書、煉藥每次 2h", "每 200 點經驗升 1 級", "升級各書開 1 章，每本最多 5 章"],
+  ["第一天，先煮晴橙露", "每日 09:00–21:00", "每月 7 天", "先煉晴橙露，交 1 瓶給小壯", "下午開店，賣剩下的藥水", "新藥自動上架，點「已上架」可撤下", "讀書、煉藥每次 2h", "升到 Lv.2 需 "+firstLevelXP+" 點經驗", "之後每 "+levelStep+" 點升 1 級", "升級各書開 1 章，每本最多 5 章"],
   ["外出與採集", "點地面、地名或拖搖桿移動", "鍵盤可用 WASD 或方向鍵", "靠近按互動鍵或 E", "「快選」可直達地點", "散步 0h，拜訪計入往返", "抵達後可聊天、採集或辦事", "潮汐晶見月影海岸「石碑航線」"],
   ["採集、補料與天氣", "缺料時點「找材料」", "採集 1h，每趟首採 💧＋1", "港口攤位 09:00–17:00", "每日 3 款，每款限購 2 份", "點天氣查四季採集簿", "季節、時段與天氣符合就自動帶回", "限定材料每種每日 1 份，市集無售", "外島產物見「霧海外島 ／ 小滿號」"],
   ["煉藥、星露與潮眠藻", "手作先選 1 味，其餘自動入鍋", "裝瓶前可重選，關閉不耗材", "研磨、火候、攪拌各答對 1 項", "★＋1，成功率＋2%", "雨雪天提高 1 檔，最高旺火", "成功加成　2 星 ✨1、3 星 ✨2", "三星且首味正確，成功可得隱藏香調", "每種香調首次成功 💧＋1，記入圖鑑", "煉製失敗會留下餘燼炭", "下次有風險的手作自動使用", "成功自動用 💧1 多做 1 瓶", "失敗仍耗材，有潮眠藻自動用 1 份救鍋", "引航星燈限 1 盞，不可販售", "阿湛收網資訊見「港口人物誌」", "花草露見「四季採集簿 ／ 製露」"],
@@ -213,7 +213,7 @@ function gathering(s,f){
  const confetti=Array.from({length:18},(_,j)=>'<i style="left:'+((j*37+2)%99)+'%;animation-delay:-'+(j*1.63)+'s"></i>').join('');
  return '<section class="gather season'+f.m+'">'+paintedView(s,festivalPaint[f.m])+'<div class="sprinkle" aria-hidden="true">'+confetti+'</div>'+
  '<div class="festTitle badge"><small>'+f.m+' 月 2 日　霧汐鎮</small><h2>'+title+'</h2><small>'+recipes[f.k][0]+'・開店加購最多 3 瓶</small></div>'+
- btn(expressiveFace(face,mood,108)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+step+' / '+f.lines.length+'</small><p>'+words+'</p>'+(step===f.lines.length?'<small>收到「'+f.token+'」</small>':'')+'</div><span aria-label="繼續">繼續</span>','next','dialog')+'</section>';
+ btn(expressiveFace(face,mood,108)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+step+' / '+f.lines.length+'</small><p>'+words+'</p>'+(step===f.lines.length?'<small>收到「'+f.token+'」</small>':'')+'</div><span aria-label="繼續對話">▸</span>','next','dialog')+'</section>';
 }
 function notice(s){
  const k=s.trend,m=month(s);
@@ -249,7 +249,38 @@ function cover(){
 // Journeys saved before introductions existed keep their original shortcuts.
 const reveal=(s,day)=>s.uiGuide==null||s.excerpt||s.turn+1>=day;
 const routineShown=s=>reveal(s,17)&&(s.uiGuide==null||s.excerpt||recipes.filter((_,i)=>i!==8&&discovered(s,i)).length>=2);
-const suggestStop=(s,i)=>s.uiGuide!=null&&!s.excerpt&&(s.turn<7?i===0:s.turn===7&&(i===1||i===2));
+// Pick a missing ingredient for a recipe that is closest to ready.
+// Prefer shared ingredients if more than one recipe needs the same trip.
+function supplyTip(s){
+ const gaps=recipes.flatMap((_,i)=>i!==8&&recipeReady(s,i)?[missing(s,i)]:[]);
+ if(!gaps.length||gaps.some(list=>!list.length))return null;
+ const fewest=Math.min(...gaps.map(list=>list.length));
+ const near=gaps.filter(list=>list.length===fewest).flat();
+ const count=k=>near.filter(x=>x===k).length;
+ const k=near.reduce((a,b)=>count(b)>count(a)?b:a);
+ const [name,price,place]=ingredients[k];
+ const shop=place!==0&&s.hour+travel[0]<17&&s.cash>=price&&stockAtMarket(s,k)>0;
+ const source=places[place],stop=shop?0:place;
+ const canGather=fits(s,2*travel[place]+1);
+ const label=shop?'買'+name:canGather?['去港口','去燈塔','去螢草林'][place]:'逛城鎮';
+ const line=name+'用完了，'+(shop?'港口材料攤或':'')+source+'有。';
+ return {stop:shop||canGather?stop:null,label,line};
+}
+function suggestStop(s,i){
+ if(s.excerpt)return false;
+ const tip=supplyTip(s);
+ if(tip)return i===tip.stop;
+ return s.uiGuide!=null&&(s.turn<7?i===0:s.turn===7&&(i===1||i===2));
+}
+const morningShortage=(s,tip)=>s.hour===9&&tip&&!s.stock.some((n,i)=>i!==8&&n>0);
+function morningNotice(s,tip){
+ if(s.hour!==9)return '';
+ const short=morningShortage(s,tip)?tip.line:'';
+ if(day(s)!==7)return short?guideText('小壯',short):'';
+ const due=s.filled?'':'月單別忘了交。';
+ const end=month(s)===12?'今晚九點要還款。':s.filled?'今天是月底，想送禮就趁今天。':month(s)===1?'鎮上一個月只有七天。':'今天是月底。';
+ return guideText('小壯',due+(month(s)===12||!short?end:'')+short);
+}
 const hasChatted=s=>s.topics.some(Boolean)||s.chatCount.some(Boolean)||s.bonds.some(Boolean)||s.taught.some(Boolean);
 function earlyDesk(s){
  return '<details class="earlyDesk"><summary>更多</summary><div>'+
@@ -267,13 +298,13 @@ function guideText(name,line){
 let guideLine='';
 function uiGuide(s){
  if(!s?.uiGuide||s.excerpt||s.trip||s.closing||s.queue.length||decorEditing(s))return '';
- const g=s.uiGuide,home=!panel&&!message,day=s.turn+1;
+ const g=s.uiGuide,home=!panel&&!message,journeyDay=s.turn+1;
  if(g.day===s.turn)return '';
  const bookAt=i=>panel==='book'&&bookTab===i;
- const planned=(d,place)=>day>=d&&((home&&day===d)||place);
+ const planned=(d,place)=>journeyDay>=d&&(home||place);
  const candidates=s.turn>=yearDays?
   [['ending',s.ending!=null&&!panel,'澄露','把這一年的最後一頁摺起來吧。']]:[
-  ['start',day===1&&home&&!g.port,'小壯','晴橙露留一瓶，剩下的上架吧。'],
+  ['start',journeyDay===1&&home&&!g.port,'小壯','晴橙露留一瓶，剩下的上架吧。'],
   ['decor',planned(3,false),'菲菲','右邊的裝潢鈕，能換上妳喜歡的擺設。'],
   ['study',planned(5,panel==='study'),'澄露','今天去窗邊的書桌讀書吧。'],
   ['map',planned(8,panel==='map'||panel==='directory'),'澄露','今天去白帆燈塔，還是走進螢草林？'],
@@ -293,8 +324,16 @@ function uiGuide(s){
   ['story',panel==='story'&&s.history.length,'澄露','有些日子，想再翻回去看一眼。'],
   ['postcards',panel==='postcards','澄露','這些風景，原來都藏在明信片裡。']
  ];
- const next=candidates.find(([key,ok])=>ok&&!g[key]);
+ // An active key without its seen flag is yesterday's postponed introduction.
+ // Use the existing guide fields so a reload cannot consume it or lose it.
+ const eligible=([key,ok])=>ok&&!g[key];
+ const next=candidates.find(item=>item[0]===g.active&&eligible(item))||candidates.find(eligible);
  if(!next)return '';
+ if(s.turn<yearDays&&day(s)===7){
+  if(home&&g.active!==next[0]){g.active=next[0];save()}
+  return '';
+ }
+ if(home&&s.turn<yearDays&&morningShortage(s,supplyTip(s)))return '';
  const [key,,who,line]=next;
  g[key]=true;g.day=s.turn;g.active=key;save();
  return guideText(who,line);
@@ -315,10 +354,10 @@ function updateMarketAdvice(s){
   lines.push(guideText('菲菲','剛開店先便宜一點，讓大家記得妳。'));
   shown.shelf=true;
  }
- if(!shown.glut){
-  const i=recipes.findIndex((_,i)=>fallingPrice(s,i)&&(panel==='lab'?labRowVisible(s,i):s.stock[i]>0));
+ if(s.turn>=5&&!shown.glut){
+  const i=recipes.findIndex((_,i)=>i!==8&&glutFactor(s,i)<=.8&&(panel==='lab'?labRowVisible(s,i):s.stock[i]>0));
   if(i>=0){
-   lines.push(guideText('洛恩',recipes[i][0]+'最近大家都買到了，換點別的擺吧。'));
+   lines.push(guideText('小壯',recipes[i][0]+'大家都買夠了，價錢在掉。換一瓶擺前面吧。'));
    shown.glut=true;
   }
  }
@@ -356,7 +395,8 @@ function home(s){
  if(decorEditing(s))return decorLayer(s);
  const index=order(s);
  const note=s.filled?'本月已交單':recipes[index][0]+' × 1';
- const hint=guideLine||(s.hour===9&&day(s)===7&&month(s)<12?'小壯：「'+(month(s)===1?'鎮上一個月只有七天，':'今天是月底，')+'明天就換 '+(month(s)+1)+' 月。'+(s.filled?'想送禮的人，今天記得送。':'月單別忘了交。')+'」':s.hour===9&&s.turn<30&&!stockCount(s)&&!recipes.some((_,i)=>i!==8&&recipeReady(s,i)&&!missing(s,i).length)?'小壯：「材料不夠煉一鍋了，先去港口補貨吧。」':s.turn===83?'今天 21:00 結算借款。':s.hour>20?'今天可以提早休息了。':'');
+ const tip=supplyTip(s);
+ const hint=morningNotice(s,tip)||guideLine||(s.turn===83?'今天 21:00 結算借款。':s.hour>20?'今天可以提早休息了。':'');
  const hot=festival(s)?.k??s.trend,r=s.rush;
  return `${decorLayer(s)}${catHome(s)}${knockButton(s)}${reveal(s,3)?'<button class="houseEdit uiButton standard" data-cmd="decor">'+decorIcon(4)+'裝潢</button>':''}<header><div class="badge"><button class="planClock uiButton standard" data-cmd="plan"><div class="date serif">${month(s)} 月 ${day(s)} 日　${localClock(s.hour)}</div>
  <small>Lv.${level(s)} ・ 剩 ${21-s.hour}h　${planTag(s)}</small></button><button class="weatherLink uiButton standard" data-cmd="fields">${skyLabel(s)}</button></div>
@@ -364,7 +404,7 @@ function home(s){
  <div class="notices">${btn('<div class="flex">'+tile(r?r.k:index,32,true)+'<div><small>'+(r?(r.accepted?'已接大單':'大型委託'):'本月訂單')+'</small><br>'+(r?(Math.floor(r.due/24)===s.turn?clock(r.due%24)+' 截止':recipes[r.k][0]+' × '+r.qty):note)+'</div></div>','order',r?'note urgent':'note')}
  ${btn('<div class="flex">'+tile(hot,32,true)+'<div><small>'+(festival(s)?.title||'市集公告')+'</small><br>'+recipes[hot][0]+(festival(s)?' +3':' ×1.2')+'</div></div>','notice','note trend')}</div>
  ${message||hint||!saved?'<div class="toast" role="status">'+(message?chipify(message):hint)+(saved?'':'　⚠ 無法儲存，請勿關閉本頁')+'</div>':''}
- <footer>${[['煉藥','lab',7,'2 小時'],['開店','shop',0,'1–4 小時'],['外出','map',6,suggestStop(s,0)?'去港口':'逛城鎮'],['讀書','study',5,'2 小時'],['手帳','book',8,todayItems(s).length],['休息','rest',null,'提早打烊']].map(([title,id,i,time])=>id==='study'&&!reveal(s,5)?earlyDesk(s):btn((i===null?'':tile(i,42))+'<span>'+title+(id==='book'?(time?'<small class="journalCount" aria-label="今天有 '+time+' 件事">'+time+'</small>':''):'<small>'+time+'</small>')+'</span>',id,'',id==='study'&&!fits(s,2)||id==='map'&&!fits(s,1))).join('')}</footer>`;
+ <footer>${[['煉藥','lab',7,'2 小時'],['開店','shop',0,'1–4 小時'],['外出','map',6,tip?tip.label:suggestStop(s,0)?'去港口':'逛城鎮'],['讀書','study',5,'2 小時'],['手帳','book',8,todayItems(s).length],['休息','rest',null,'提早打烊']].map(([title,id,i,time])=>id==='study'&&!reveal(s,5)?earlyDesk(s):btn((i===null?'':tile(i,42))+'<span>'+title+(id==='book'?(time?'<small class="journalCount" aria-label="今天有 '+time+' 件事">'+time+'</small>':''):'<small>'+time+'</small>')+'</span>',id,'',id==='study'&&!fits(s,2)||id==='map'&&!fits(s,1))).join('')}</footer>`;
 }
 const priceDirection=(s,i)=>fallingPrice(s,i)?' 跌價':'';
 const trendTag=(s,i)=>i===s.trend&&!fallingPrice(s,i)?'流行 ':'';
@@ -379,7 +419,7 @@ function dialog(s){
  if(f&&title===f.title)return gathering(s,f);
  const [mood,text]=readMood(line),pic=pictureFor(s.queue[0]),reward=s.queue[0][3];
  if(pic||face===narrator)return taleCard(s,text,pic);
- return btn(expressiveFace(face,mood,125)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+title+'</small><p>'+text+'</p>'+(reward?chipify(reward):'')+'</div><span aria-label="繼續">繼續</span>','next','dialog');
+ return btn(expressiveFace(face,mood,125)+'<div class="grow"><b>'+names[face]+'</b>　<small>'+title+'</small><p>'+text+'</p>'+(reward?chipify(reward):'')+'</div><span aria-label="繼續對話">▸</span>','next','dialog');
 }
 function kelpRow(s){
  return materialRow(kelpIcon,'潮眠藻 × '+s.kelp,'失敗時自動救回 1 鍋',btn('找阿湛','fisher'));
@@ -513,7 +553,7 @@ function guestHint(s,n){
  return e<.95?'👥 客人少':'👥 約 '+Math.round(e)+' 位';
 }
 function study(s){
- return row(tile(0,75),'澄露　Lv.'+level(s),'累積經驗 '+s.xp+'　'+(level(s)===8?'已達最高等級':'再 '+(200-s.xp%200)+' 點升級'))+
+ return row(tile(0,75),'澄露　Lv.'+level(s),'累積經驗 '+s.xp+'　'+(level(s)===8?'已達最高等級':'再 '+xpToNext(s)+' 點升級'))+
  '<p class="box">每章　🕐 2h　✨ +16　能力 +1</p>'+
  ['火候與月相','港邊的待客學'].map((title,i)=>{
   const n=i?s.charm:s.skill;
@@ -745,7 +785,12 @@ function command(cmd){
    s.queue.shift();
    if(s.trip?.invite&&!s.queue.length){goHome(s);message='已回到藥房，選擇已記入手帳。'}
    break;
-  case 'attend':chat=null;attend(s,i);break;
+  case 'attend':
+   chat=null;
+   // The planner already records the date and chapter. Use it for direct
+   // appointments too, without displacing a reminder for somebody else.
+   if(currentPin(s)==null)pinMeeting(s,i);
+   attend(s,i);break;
   case 'guest':chat=null;meetLocal(s,i);break;
   case 'reread':readingRoute=i;panel='reread';break;
   case 'shelf':s.shelf[i]=!s.shelf[i];panel='shop';break;
